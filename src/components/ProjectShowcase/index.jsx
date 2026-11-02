@@ -89,24 +89,8 @@ export default function ProjectShowcase({ project }) {
               transition={{ duration: 0.35 }}
               className="relative w-full"
             >
-              {/* Desktop Browser Window */}
+              {/* Desktop Showcase - Edge-to-Edge Clean */}
               <div className="relative w-full rounded-2xl overflow-hidden bg-neutral-950 border border-gray-200 shadow-2xl">
-                {/* Browser bar */}
-                <div className="h-9 bg-neutral-900 border-b border-neutral-800 px-4 flex items-center justify-between">
-                  <div className="flex items-center space-x-1.5">
-                    <div className="w-2.5 h-2.5 rounded-full bg-[#ff5f56]" />
-                    <div className="w-2.5 h-2.5 rounded-full bg-[#ffbd2e]" />
-                    <div className="w-2.5 h-2.5 rounded-full bg-[#27c93f]" />
-                  </div>
-                  <div className="flex items-center space-x-2 bg-neutral-800 px-3 py-1 rounded-full border border-neutral-700/60 text-xs text-neutral-300 font-mono">
-                    <span className="text-emerald-400">🔒</span>
-                    <span>{project.domain || project.title}</span>
-                  </div>
-                  <div className="text-[10px] uppercase font-bold text-neutral-400 tracking-wider">
-                    Desktop View
-                  </div>
-                </div>
-
                 {/* Desktop Image */}
                 <div className="relative w-full aspect-[16/10] overflow-hidden bg-neutral-950">
                   {desktopImg && (
@@ -119,6 +103,7 @@ export default function ProjectShowcase({ project }) {
                       sizes="(max-width: 1400px) 100vw, 1400px"
                     />
                   )}
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/25 via-transparent to-black/10 pointer-events-none" />
                 </div>
               </div>
 
@@ -142,7 +127,7 @@ export default function ProjectShowcase({ project }) {
                       alt={`${project.title} Mobile View`}
                       fill
                       className="object-cover object-top"
-                      sizes="(max-width: 768px) 40vw, 25vw"
+                      sizes="(max-width: 768px) 35vw, 20vw"
                     />
                   </div>
                 </motion.div>
@@ -161,18 +146,6 @@ export default function ProjectShowcase({ project }) {
               className="w-full"
             >
               <div className="rounded-2xl overflow-hidden bg-neutral-950 border border-gray-200 shadow-2xl">
-                <div className="h-9 bg-neutral-900 border-b border-neutral-800 px-4 flex items-center justify-between">
-                  <div className="flex items-center space-x-1.5">
-                    <div className="w-2.5 h-2.5 rounded-full bg-[#ff5f56]" />
-                    <div className="w-2.5 h-2.5 rounded-full bg-[#ffbd2e]" />
-                    <div className="w-2.5 h-2.5 rounded-full bg-[#27c93f]" />
-                  </div>
-                  <div className="flex items-center space-x-2 bg-neutral-800 px-3 py-1 rounded-full border border-neutral-700/60 text-xs text-neutral-300 font-mono">
-                    <span className="text-emerald-400">🔒</span>
-                    <span>{project.domain || project.title}</span>
-                  </div>
-                  <span className="text-xs text-neutral-400 font-medium">Desktop Viewport</span>
-                </div>
                 <div className="relative w-full aspect-[16/10] overflow-hidden bg-neutral-950">
                   {desktopImg && (
                     <Image
@@ -184,6 +157,7 @@ export default function ProjectShowcase({ project }) {
                       sizes="(max-width: 1400px) 100vw, 1400px"
                     />
                   )}
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/25 via-transparent to-black/10 pointer-events-none" />
                 </div>
               </div>
             </motion.div>

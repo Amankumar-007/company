@@ -1,59 +1,70 @@
 import { NextResponse } from 'next/server';
-import nodemailer from 'nodemailer';
+import { clip, escapeHtml, isEmail, leadEmailShell, leadRow, rateLimited, saveLead, sendLeadEmail } from '@/lib/leads';
 
 export async function POST(request: Request) {
+  let body: Record<string, unknown>;
   try {
-    const { name, phone, email } = await request.json();
-
-    if (!name || !phone || !email) {
-      return NextResponse.json({ message: 'All fields are required.' }, { status: 400 });
-    }
-
-    if (!process.env.GMAIL_APP_PASSWORD) {
-      return NextResponse.json({ message: 'Server configuration error.' }, { status: 500 });
-    }
-
-    const transporter = nodemailer.createTransport({
-      service: 'gmail',
-      auth: {
-        user: 'amanr3388@gmail.com',
-        pass: process.env.GMAIL_APP_PASSWORD,
-      },
-    });
-
-    const html = `
-      <div style="font-family:Arial,sans-serif;max-width:560px;margin:0 auto;border:1px solid #e5e7eb;border-radius:12px;overflow:hidden;">
-        <div style="background:linear-gradient(120deg,#E8521A,#F97316);padding:32px 28px;">
-          <h1 style="margin:0;color:#fff;font-size:22px;font-weight:800;">📅 New Consultation Request</h1>
-          <p style="margin:8px 0 0;color:rgba(255,255,255,0.85);font-size:14px;">Submitted via flowW website</p>
-        </div>
-        <div style="padding:28px;">
-          <table style="width:100%;border-collapse:collapse;">
-            <tr><td style="padding:10px 0;color:#6b7280;font-size:13px;font-weight:600;width:90px;border-bottom:1px solid #f3f4f6;">Name</td><td style="padding:10px 0;color:#111827;font-size:15px;font-weight:700;border-bottom:1px solid #f3f4f6;">${name}</td></tr>
-            <tr><td style="padding:10px 0;color:#6b7280;font-size:13px;font-weight:600;border-bottom:1px solid #f3f4f6;">Phone</td><td style="padding:10px 0;color:#111827;font-size:15px;border-bottom:1px solid #f3f4f6;">${phone}</td></tr>
-            <tr><td style="padding:10px 0;color:#6b7280;font-size:13px;font-weight:600;">Email</td><td style="padding:10px 0;color:#111827;font-size:15px;">${email}</td></tr>
-          </table>
-          <p style="margin:24px 0 0;padding:16px;background:#fff7ed;border-left:4px solid #F97316;border-radius:6px;color:#92400e;font-size:13px;">
-            <strong>Action needed:</strong> Reply to <a href="mailto:${email}" style="color:#E8521A;">${email}</a> or call ${phone} to schedule their free 30-min consultation.
-          </p>
-          <p style="margin:20px 0 0;color:#9ca3af;font-size:12px;text-align:center;">
-            ${new Date().toLocaleString('en-IN', { dateStyle: 'full', timeStyle: 'short', timeZone: 'Asia/Kolkata' })} IST
-          </p>
-        </div>
-      </div>
-    `;
-
-    await transporter.sendMail({
-      from: 'amanr3388@gmail.com',
-      to: 'amanr3388@gmail.com',
-      replyTo: email,
-      subject: `📅 Consultation Request from ${name}`,
-      html,
-    });
-
-    return NextResponse.json({ message: 'ok' }, { status: 200 });
-  } catch (err) {
-    console.error('consult route error:', err);
-    return NextResponse.json({ message: 'Failed to send. Please try again.' }, { status: 500 });
+    body = await request.json();
+  } catch {
+    return NextResponse.json({ message: 'Invalid request.' }, { status: 400 });
   }
+
+  // Honeypot — see /api/contact
+  if (body.website) return NextResponse.json({ message: 'ok' }, { status: 200 });
+
+  if (rateLimited(request, 'consult')) {
+    return NextResponse.json({ message: 'Too many requests. Please try again in a few minutes.' }, { status: 429 });
+  }
+
+  const name = clip(body.name, 120);
+  const phone = clip(body.phone, 30);
+  const email = clip(body.email, 254);
+
+  if (!name || !phone || !email) {
+    return NextResponse.json({ message: 'All fields are required.' }, { status: 400 });
+  }
+  if (!isEmail(email)) {
+    return NextResponse.json({ message: 'Please enter a valid email address.' }, { status: 400 });
+  }
+  if (!/^[+\d\s\-()]{7,20}$/.test(phone)) {
+    return NextResponse.json({ message: 'Please enter a valid phone number.' }, { status: 400 });
+  }
+
+  // Saved to the same `contacts` table as the contact form so it shows up in
+  // /admin/submissions even if the notification email fails.
+  const [saved, emailed] = await Promise.all([
+    saveLead({
+      name,
+      email,
+      project_description: `Free consultation request. Phone: ${phone}`,
+      services: ['Free consultation'],
+    }),
+    sendLeadEmail({
+      subject: `📅 Consultation Request from ${name}`,
+      replyTo: email,
+      html: leadEmailShell(
+        '📅 New Consultation Request',
+        'Submitted via the twofloww.in consultation popup',
+        [
+          leadRow('Name', `<strong>${escapeHtml(name)}</strong>`),
+          leadRow('Phone', `<a href="tel:${escapeHtml(phone.replace(/[^\d+]/g, ''))}" style="color:#E8521A;">${escapeHtml(phone)}</a>`),
+          leadRow('Email', `<a href="mailto:${escapeHtml(email)}" style="color:#E8521A;">${escapeHtml(email)}</a>`),
+        ].join(''),
+        `<p style="margin:24px 0 0;padding:16px;background:#fff7ed;border-left:4px solid #F97316;border-radius:6px;color:#92400e;font-size:13px;">
+           <strong>Action needed:</strong> reply to ${escapeHtml(email)} or call ${escapeHtml(phone)} to schedule their free 30-min consultation.
+         </p>`
+      ),
+    }),
+  ]);
+
+  if (!saved && !emailed) {
+    console.error('[consult] LEAD LOST — both Supabase and email failed:', { name, phone, email });
+    return NextResponse.json(
+      { message: 'Sorry, something went wrong. Please call or email us directly at hello@twofloww.in.' },
+      { status: 500 }
+    );
+  }
+  if (!emailed) console.error('[consult] Lead saved to Supabase but the notification email failed:', { name, phone, email });
+
+  return NextResponse.json({ message: 'ok' }, { status: 200 });
 }

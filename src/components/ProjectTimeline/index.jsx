@@ -6,11 +6,12 @@ const ProjectTimeline = () => {
 
   const timelineData = {
     title: "Project Timeline",
-    description: "At TwoFloww, we value your time and understand how urgent your launch is. That's why we've streamlined our project timeline.",
+    description: "At TwoFloww, we value your time and understand how urgent your launch is. That's why we've streamlined our project timeline to deliver your complete project in just 2 months (8 weeks).",
     stages: [
       {
         name: "Discovery Stage",
-        duration: "1 month",
+        duration: "1 week",
+        weekRange: "Week 1",
         tasks: [
           { name: "Market & competitor analysis", step: 1 },
           { name: "Project scope & tech stack", step: 2 },
@@ -20,7 +21,8 @@ const ProjectTimeline = () => {
       },
       {
         name: "UX/UI Design",
-        duration: "3 months",
+        duration: "2 weeks",
+        weekRange: "Weeks 2–3",
         tasks: [
           { name: "Visual exploration & Branding", step: 1 },
           { name: "UI Design", step: 2, highlighted: true }
@@ -28,7 +30,8 @@ const ProjectTimeline = () => {
       },
       {
         name: "Development",
-        duration: "6 months",
+        duration: "3 weeks",
+        weekRange: "Weeks 4–6",
         tasks: [
           { name: "Front-end development", step: 1, active: true },
           { name: "Back-end development & Third-party services setup", step: 2 }
@@ -36,14 +39,16 @@ const ProjectTimeline = () => {
       },
       {
         name: "Testing & Optimization",
-        duration: "4 months",
+        duration: "1 week",
+        weekRange: "Week 7",
         tasks: [
           { name: "Test and validate with users", step: 1 }
         ]
       },
       {
         name: "Deploy",
-        duration: "2 months",
+        duration: "1 week",
+        weekRange: "Week 8",
         tasks: [
           { name: "Production deployment", step: 1 },
           { name: "Performance monitoring", step: 2 },
@@ -51,8 +56,8 @@ const ProjectTimeline = () => {
         ]
       }
     ],
-    timelineScale: "stages",
-    totalDuration: "16 months"
+    timelineScale: "8 weeks",
+    totalDuration: "2 months (8 weeks)"
   };
 
   return (
@@ -63,6 +68,10 @@ const ProjectTimeline = () => {
         <div className="mb-16">
           <div className="flex flex-col lg:flex-row lg:justify-between lg:items-start gap-8">
             <div className="flex-1">
+              <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-black text-white text-xs font-medium mb-4">
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+                <span>Complete in 2 Months (8 Weeks)</span>
+              </div>
               <h2 className="text-5xl lg:text-6xl font-bold text-black mb-6 leading-tight">
                 {timelineData.title}
               </h2>
@@ -166,9 +175,12 @@ const ProjectTimeline = () => {
           {/* Duration Labels */}
             <div className="grid grid-cols-5 gap-4 lg:gap-8 mt-12">
               {timelineData.stages.map((stage, index) => (
-                <div key={index} className="text-center">
-                  <span className="text-sm font-medium text-gray-700 bg-gray-100 px-3 py-1 rounded-full">
+                <div key={index} className="text-center flex flex-col items-center gap-1">
+                  <span className="text-sm font-medium text-gray-800 bg-gray-100 px-3.5 py-1 rounded-full">
                     {stage.duration}
+                  </span>
+                  <span className="text-xs text-gray-400 font-medium">
+                    {stage.weekRange}
                   </span>
                 </div>
               ))}
@@ -189,8 +201,9 @@ const ProjectTimeline = () => {
                 {/* Stage Content */}
                 <div className="-mt-1.5">
                   <h2 className="text-xl font-bold text-black mb-2">{stage.name}</h2>
-                  <div className="mb-4">
-                    <span className="text-xs font-medium text-gray-700 bg-gray-100 px-3 py-1 rounded-full">{stage.duration}</span>
+                  <div className="mb-4 flex items-center gap-2">
+                    <span className="text-xs font-medium text-gray-800 bg-gray-100 px-3 py-1 rounded-full">{stage.duration}</span>
+                    <span className="text-xs text-gray-400 font-medium">({stage.weekRange})</span>
                   </div>
                   
                   {/* Tasks */}
@@ -245,7 +258,7 @@ const ProjectTimeline = () => {
         <div className="text-center mt-12">
 
           <p className="mt-4 text-sm text-gray-500">
-            • Hover to explore {timelineData.timelineScale}
+            • Hover to explore stages • Total Timeline: {timelineData.totalDuration}
           </p>
         </div>
 

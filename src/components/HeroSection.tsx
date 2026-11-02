@@ -55,8 +55,8 @@ export default function HeroSection() {
             <span className="group-hover:text-gray-300 transition-colors duration-300 uppercase tracking-widest text-xs sm:text-sm">
               View Our Work
             </span>
-            {/* Aesthetic animated black line on the bottom */}
-            <span className="absolute bottom-0 left-0 w-8 h-[2px] bg-black group-hover:w-full transition-all duration-500 ease-out"></span>
+            {/* Animated white accent underline */}
+            <span className="absolute bottom-0 left-0 w-8 h-[2px] bg-white/80 group-hover:bg-white group-hover:w-full transition-all duration-500 ease-out"></span>
           </Link>
         </div>
 

@@ -24,7 +24,6 @@ const ServicesPattern = () => (
     <svg viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg" className="w-full h-full">
       <path d="M10 100 C 40 10, 60 10, 90 100 C 120 190, 140 190, 190 100" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
       <path d="M10 100 C 40 190, 60 190, 90 100 C 120 10, 140 10, 190 100" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
-      <path d="M50 100 L150 100" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeDasharray="4 8" />
     </svg>
   </div>
 );

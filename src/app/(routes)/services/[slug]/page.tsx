@@ -41,5 +41,5 @@ export default async function ServicePage({ params }: { params: Promise<{ slug: 
   const { slug } = await params;
   const page = getServicePage(slug);
   if (!page) notFound();
-  return <ServicePageTemplate page={page} />;
+  return <ServicePageTemplate slug={page.slug} />;
 }

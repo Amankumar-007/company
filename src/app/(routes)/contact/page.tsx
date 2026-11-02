@@ -1,5 +1,6 @@
 "use client"
 import { useState, useEffect, useRef } from 'react';
+import { WobbleInput, WobbleTextarea } from '@/components/ui/WobbleLine';
 
 // Pattern Component for Contact
 const ContactPattern = () => (
@@ -18,13 +19,14 @@ export default function ContactForm() {
   const [isLoading, setIsLoading] = useState(true);
   const [selectedServices, setSelectedServices] = useState<string[]>([]);
   const [selectedBudget, setSelectedBudget] = useState('');
-  const [currency, setCurrency] = useState('USD');
+  const [currency, setCurrency] = useState('INR');
   const [formData, setFormData] = useState({
     name: '',
     email: '',
     projectDescription: ''
   });
   const [files, setFiles] = useState<File[]>([]);
+  const [trap, setTrap] = useState(''); // honeypot — real visitors never see or fill it
   const [uploadedFiles, setUploadedFiles] = useState<Array<{
     url: string;
     publicId: string;
@@ -62,18 +64,23 @@ export default function ContactForm() {
     'Mobile development'
   ];
 
-  const budgetRanges = [
-    '10-20k',
-    '30-40k',
-    '40-50k',
-    '50-100k',
-    '> 100k'
-  ];
+  // Budget tiers are keyed by their USD-style label (see formatBudget for what is
+  // shown per currency). INR is the main market, so it starts lower, at ₹50k.
+  const baseBudgetRanges = ['10-20k', '30-40k', '40-50k', '50-100k', '> 100k'];
+  const budgetRangesFor = (c: string) => (c === 'INR' ? ['inr-50k-1L', ...baseBudgetRanges] : baseBudgetRanges);
+  const budgetRanges = budgetRangesFor(currency);
+
+  const handleCurrencyChange = (next: string) => {
+    setCurrency(next);
+    // Don't keep a tier that doesn't exist in the new currency (e.g. the INR-only ₹50k one)
+    if (!budgetRangesFor(next).includes(selectedBudget)) setSelectedBudget('');
+  };
 
   const formatBudget = (budgetRange: string) => {
     if (currency === 'USD') return budgetRange + ' USD';
     if (currency === 'INR') {
         const ranges: Record<string, string> = {
+            'inr-50k-1L': '50k - 1L INR',
             '10-20k': '1L - 3L INR',
             '30-40k': '3L - 5L INR',
             '40-50k': '5L - 10L INR',
@@ -237,7 +244,8 @@ export default function ContactForm() {
         services: selectedServices,
         budget: formatBudget(selectedBudget),
         currency: currency,
-        attachments: uploadedFiles
+        attachments: uploadedFiles,
+        website: trap
       };
 
       const response = await fetch('/api/contact', {
@@ -314,39 +322,56 @@ export default function ContactForm() {
             </div>
           </div>
 
+          {/* Honeypot: hidden from people, tempting to bots */}
+          <input
+            type="text"
+            name="website"
+            tabIndex={-1}
+            autoComplete="off"
+            aria-hidden="true"
+            value={trap}
+            onChange={(e) => setTrap(e.target.value)}
+            style={{ position: 'absolute', left: '-9999px', width: 1, height: 1, opacity: 0 }}
+          />
+
           {/* Name Field */}
           <div>
-            <input
+            <WobbleInput
               type="text"
               name="name"
+              required
+              maxLength={120}
+              autoComplete="name"
               placeholder="Your name"
               value={formData.name}
               onChange={handleInputChange}
-              className="w-full text-xl py-4 border-0 border-b-2 border-gray-300 bg-transparent focus:border-black focus:outline-none placeholder-gray-400 transition-all duration-200 hover:border-gray-400"
             />
           </div>
 
           {/* Email Field */}
           <div>
-            <input
+            <WobbleInput
               type="email"
               name="email"
+              required
+              maxLength={254}
+              autoComplete="email"
               placeholder="Email"
               value={formData.email}
               onChange={handleInputChange}
-              className="w-full text-xl py-4 border-0 border-b-2 border-gray-300 bg-transparent focus:border-black focus:outline-none placeholder-gray-400 transition-all duration-200 hover:border-gray-400"
             />
           </div>
 
           {/* Project Description */}
           <div>
-            <textarea
+            <WobbleTextarea
               name="projectDescription"
+              required
+              maxLength={5000}
               placeholder="Tell us about your project"
               value={formData.projectDescription}
               onChange={handleInputChange}
               rows={4}
-              className="w-full text-xl py-4 border-0 border-b-2 border-gray-300 bg-transparent focus:border-black focus:outline-none placeholder-gray-400 resize-none transition-all duration-200 hover:border-gray-400"
             />
           </div>
 
@@ -356,13 +381,13 @@ export default function ContactForm() {
               <h2 className="text-xl font-medium">Project budget</h2>
               <select
                 value={currency}
-                onChange={(e) => setCurrency(e.target.value)}
+                onChange={(e) => handleCurrencyChange(e.target.value)}
                 className="mt-2 sm:mt-0 px-4 py-2 border-2 border-gray-300 rounded-lg focus:border-black focus:outline-none bg-white text-lg font-medium"
               >
+                <option value="INR">INR (₹)</option>
                 <option value="USD">USD ($)</option>
                 <option value="EUR">EUR (€)</option>
                 <option value="GBP">GBP (£)</option>
-                <option value="INR">INR (₹)</option>
                 <option value="AUD">AUD (A$)</option>
               </select>
             </div>
@@ -437,6 +462,7 @@ export default function ContactForm() {
                 <div className="flex items-center justify-between mb-4">
                   <h4 className="font-medium text-gray-900">Files to Upload ({files.length})</h4>
                   <button
+                    type="button"
                     onClick={uploadFiles}
                     disabled={isUploading}
                     className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors duration-200"
@@ -467,6 +493,7 @@ export default function ContactForm() {
                         </div>
                       </div>
                       <button
+                        type="button"
                         onClick={() => removeFile(index)}
                         className="text-red-500 hover:text-red-700 transition-colors duration-200"
                       >
@@ -501,6 +528,7 @@ export default function ContactForm() {
                         </div>
                       </div>
                       <button
+                        type="button"
                         onClick={() => removeUploadedFile(index)}
                         className="text-red-500 hover:text-red-700 transition-colors duration-200"
                       >

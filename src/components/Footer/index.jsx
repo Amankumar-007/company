@@ -7,15 +7,28 @@ import './footer.css';
 
 export default function Footer() {
   const [email, setEmail] = useState('');
+  const [trap, setTrap] = useState(''); // honeypot — real visitors never see or fill it
+  const [status, setStatus] = useState('idle'); // idle | sending | done | error
   const pathname = usePathname();
 
   if (pathname?.startsWith('/admin')) return null;
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    console.log('Newsletter subscription email:', email);
-    setEmail('');
-    alert('Thank you for subscribing!');
+    if (status === 'sending') return;
+    setStatus('sending');
+    try {
+      const res = await fetch('/api/subscribe', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: email.trim(), website: trap }),
+      });
+      if (!res.ok) throw new Error('subscribe failed');
+      setEmail('');
+      setStatus('done');
+    } catch {
+      setStatus('error');
+    }
   };
 
   return (
@@ -52,13 +65,30 @@ export default function Footer() {
                 onChange={(e) => setEmail(e.target.value)}
                 className="ft-newsletter-input-form-2"
               />
+              <input
+                type="text"
+                name="website"
+                tabIndex={-1}
+                autoComplete="off"
+                aria-hidden="true"
+                value={trap}
+                onChange={(e) => setTrap(e.target.value)}
+                style={{ position: 'absolute', left: '-9999px', width: 1, height: 1, opacity: 0 }}
+              />
               <button
                 type="submit"
+                disabled={status === 'sending'}
                 className="ft-newsletter-input-form-3"
               >
-                Subscribe
+                {status === 'sending' ? 'Subscribing…' : 'Subscribe'}
               </button>
             </form>
+            {status === 'done' && (
+              <p role="status" className="mt-3 text-sm text-green-700">Thank you for subscribing!</p>
+            )}
+            {status === 'error' && (
+              <p role="alert" className="mt-3 text-sm text-red-600">Something went wrong. Please try again.</p>
+            )}
 
             {/* Disclaimer text */}
             <p className="ft-disclaimer-text-1">

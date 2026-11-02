@@ -15,7 +15,6 @@ const ProjectsPattern = () => (
       <path d="M 20 40 C 80 0 120 200 180 40" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
       <path d="M 40 70 C 90 40 110 160 160 70" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
       <path d="M 60 100 C 100 80 100 120 140 100" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
-      <circle cx="100" cy="100" r="80" stroke="currentColor" strokeWidth="2" strokeDasharray="5 15" />
     </svg>
   </div>
 );

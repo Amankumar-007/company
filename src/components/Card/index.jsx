@@ -113,30 +113,17 @@ const Card = ({
               className={styles.imageWrapper}
               style={{ scale: imageScale, willChange: 'transform' }}
             >
-              {/* Desktop Browser Mockup - Full Clean Fill */}
-              <div className="relative w-full h-full flex flex-col bg-neutral-950">
-                {/* Browser Bar */}
-                <div className="h-7 sm:h-8 bg-neutral-900 border-b border-neutral-800 px-3.5 flex items-center justify-between z-10 flex-shrink-0">
-                  <div className="flex items-center space-x-1.5">
-                    <div className="w-2 h-2 rounded-full bg-[#ff5f56]" />
-                    <div className="w-2 h-2 rounded-full bg-[#ffbd2e]" />
-                    <div className="w-2 h-2 rounded-full bg-[#27c93f]" />
-                  </div>
-                  <span className="text-[10px] text-neutral-400 font-mono">{title.toLowerCase()}</span>
-                  <span className="text-[9px] text-neutral-500 uppercase font-bold">Desktop</span>
-                </div>
-
-                {/* Desktop Image */}
-                <div className="relative w-full flex-1 overflow-hidden bg-neutral-950">
-                  <Image
-                    fill
-                    src={desktopImageSrc}
-                    alt={`${title} Desktop`}
-                    className="object-cover object-top"
-                    sizes="(max-width: 768px) 100vw, 60vw"
-                    priority={i === 0}
-                  />
-                </div>
+              {/* Desktop Showcase - Edge-to-Edge Clean Presentation */}
+              <div className="relative w-full h-full overflow-hidden bg-neutral-950 rounded-2xl">
+                <Image
+                  fill
+                  src={desktopImageSrc}
+                  alt={`${title} Desktop`}
+                  className="object-cover object-top transition-transform duration-700 ease-out hover:scale-[1.02]"
+                  sizes="(max-width: 768px) 100vw, 60vw"
+                  priority={i === 0}
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-black/25 via-transparent to-black/10 pointer-events-none" />
               </div>
 
               {/* Floating Mobile Smartphone Frame - Clean Overlay */}

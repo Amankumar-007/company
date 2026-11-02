@@ -1,8 +1,9 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { X, Check, ArrowRight, User, Phone, Mail } from 'lucide-react';
+import { WobbleLine } from '@/components/ui/WobbleLine';
 
 /* ─── Global Open/Close Helper ───────────────────────────────────────────── */
 type Listener = () => void;
@@ -29,28 +30,61 @@ function MinimalField({
   error?: string;
   icon: React.ElementType;
 }) {
+  const [isFocused, setIsFocused] = useState(false);
+  const containerRef = useRef<HTMLDivElement>(null);
+  const triggerRef = useRef<((ratio?: number) => void) | null>(null);
+  const lastPointerTrigger = useRef<number>(0);
+
+  const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (containerRef.current) {
+      const rect = containerRef.current.getBoundingClientRect();
+      const clickRatio = (e.clientX - rect.left) / rect.width;
+      if (triggerRef.current) {
+        triggerRef.current(clickRatio);
+        lastPointerTrigger.current = performance.now();
+      }
+    }
+  };
+
+  const handleFocus = () => {
+    setIsFocused(true);
+    if (performance.now() - lastPointerTrigger.current > 150) {
+      if (triggerRef.current) {
+        triggerRef.current(0.5);
+      }
+    }
+  };
+
+  const handleBlur = () => {
+    setIsFocused(false);
+  };
+
   return (
     <div className="relative flex flex-col group">
       <div className="flex items-center justify-between mb-1.5">
-        <label className="text-[11px] font-medium tracking-wide uppercase text-zinc-500 transition-colors group-focus-within:text-black">
+        <label className={`text-[11px] font-medium tracking-wide uppercase transition-colors ${
+          error ? 'text-red-500' : isFocused ? 'text-black' : 'text-zinc-500'
+        }`}>
           {label}
         </label>
         {error && (
-          <span className="text-[10px] font-medium text-zinc-900 tracking-tight">
+          <span className="text-[10px] font-medium text-red-500 tracking-tight">
             {error}
           </span>
         )}
       </div>
 
       <div
-        className={`relative flex items-center bg-zinc-50/80 hover:bg-zinc-50 border rounded-xl px-3.5 py-3 transition-all duration-200 ${
-          error
-            ? 'border-black ring-1 ring-black'
-            : 'border-zinc-200 group-focus-within:border-black group-focus-within:bg-white group-focus-within:ring-1 group-focus-within:ring-black'
+        ref={containerRef}
+        onPointerDown={handlePointerDown}
+        className={`relative flex items-center bg-zinc-50/80 hover:bg-zinc-50 rounded-t-xl px-3.5 py-3 transition-colors duration-200 ${
+          error ? 'bg-red-50/30' : isFocused ? 'bg-white' : ''
         }`}
       >
         <Icon
-          className="w-4 h-4 text-zinc-400 group-focus-within:text-black transition-colors shrink-0 mr-3"
+          className={`w-4 h-4 transition-colors shrink-0 mr-3 ${
+            error ? 'text-red-500' : isFocused ? 'text-black' : 'text-zinc-400 group-hover:text-zinc-600'
+          }`}
           strokeWidth={1.5}
         />
         <input
@@ -58,7 +92,16 @@ function MinimalField({
           placeholder={placeholder}
           value={value}
           onChange={e => onChange(e.target.value)}
+          onFocus={handleFocus}
+          onBlur={handleBlur}
           className="w-full bg-transparent text-sm font-normal text-black placeholder:text-zinc-400 outline-none"
+        />
+        <WobbleLine
+          isFocused={isFocused}
+          isError={!!error}
+          onRegisterTrigger={fn => {
+            triggerRef.current = fn;
+          }}
         />
       </div>
     </div>
@@ -71,6 +114,7 @@ export default function ConsultModal() {
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
   const [email, setEmail] = useState('');
+  const [trap, setTrap] = useState(''); // honeypot
   const [errors, setErrors] = useState<{ name?: string; phone?: string; email?: string }>({});
   const [loading, setLoading] = useState(false);
   const [success, setSuccess] = useState(false);
@@ -95,7 +139,7 @@ export default function ConsultModal() {
   function handleClose() {
     setOpen(false);
     setTimeout(() => {
-      setName(''); setPhone(''); setEmail('');
+      setName(''); setPhone(''); setEmail(''); setTrap('');
       setErrors({}); setLoading(false); setSuccess(false);
     }, 400);
   }
@@ -120,7 +164,7 @@ export default function ConsultModal() {
       const res = await fetch('/api/consult', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ name: name.trim(), phone: phone.trim(), email: email.trim() }),
+        body: JSON.stringify({ name: name.trim(), phone: phone.trim(), email: email.trim(), website: trap }),
       });
       if (res.ok) setSuccess(true);
       else {
@@ -218,6 +262,17 @@ export default function ConsultModal() {
 
                     {/* Form Layout */}
                     <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-3.5">
+                      {/* Honeypot: hidden from people, tempting to bots */}
+                      <input
+                        type="text"
+                        name="website"
+                        tabIndex={-1}
+                        autoComplete="off"
+                        aria-hidden="true"
+                        value={trap}
+                        onChange={(e) => setTrap(e.target.value)}
+                        style={{ position: 'absolute', left: '-9999px', width: 1, height: 1, opacity: 0 }}
+                      />
                       <MinimalField
                         label="Full Name"
                         type="text"

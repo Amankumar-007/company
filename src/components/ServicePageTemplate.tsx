@@ -43,7 +43,8 @@ import {
 } from 'lucide-react';
 import TechLogo from '@/components/TechLogo';
 import { openConsultModal } from '@/components/ConsultModal';
-import { servicePages } from '@/data/service-pages';
+import { servicePages, getServicePage } from '@/data/service-pages';
+import { getServiceDetails } from '@/data/service-page-details';
 import { getProjectBySlug } from '@/data/projects';
 import { solutionsData } from '@/data/solutions';
 import locationsData from '@/data/locations-data.json';
@@ -51,7 +52,34 @@ import locationsData from '@/data/locations-data.json';
 const BASE_URL = 'https://www.twofloww.in';
 const { brand } = locationsData;
 
-type ServicePage = (typeof servicePages)[number];
+// Icon keys used by src/data/service-page-details.js
+const ICONS = {
+  braces: Braces,
+  layers: Layers,
+  server: Server,
+  workflow: Workflow,
+  gauge: Gauge,
+  compass: Compass,
+  fileCode: FileCode2,
+  globe: Globe,
+  kanban: Kanban,
+  users: Users,
+  shield: ShieldCheck,
+  terminal: Terminal,
+  rocket: Rocket,
+  activity: Activity,
+  smartphone: Smartphone,
+  cpu: Cpu,
+  boxes: Boxes,
+  repeat: Repeat,
+} as const;
+type IconKey = keyof typeof ICONS;
+const iconFor = (key: string) => ICONS[key as IconKey] ?? Boxes;
+
+type Capability = { title: string; tag: string; icon: string; terminal: string; badge: string; chips: string[]; desc: string; points: string[] };
+type Pillar = { icon: string; badge: string; title: string; desc: string };
+type CycleStep = { when: string; icon: string; title: string; desc: string; output: string };
+type Phase = { phase: string; timeframe: string; icon: string; description: string; activities: string[]; deliverable: string };
 
 const sectionTitle = 'font-display text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-zinc-950 mb-4';
 const sectionSubtitle = 'text-zinc-600 text-base sm:text-lg max-w-2xl leading-relaxed mb-12';
@@ -409,237 +437,25 @@ const CyberMatrixPattern = ({ className = 'opacity-20' }: { className?: string }
   </div>
 );
 
-// 5 Core Engineering Pillars with images from public/service-png
-const engineeringPillars = [
-  {
-    title: 'Modern Frontend & Reactive UI Systems',
-    tag: 'Frontend Architecture',
-    stepNumber: '01',
-    icon: Braces,
-    desc: 'High-performance web and mobile user interfaces engineered with Next.js 15, React 19, and TypeScript. Sub-second initial load, partial prerendering, fluid 60fps micro-animations, and full WCAG accessibility.',
-    image: '/service-png/frontend.png',
-    chips: ['Next.js 15', 'React 19', 'TypeScript', 'Tailwind', 'Framer Motion'],
-    topTerminal: 'NEXT.JS 15 // REACT 19 RSC',
-    metricBadge: 'LCP < 0.9s · 100 LIGHTHOUSE',
-    ambientGlow: 'from-[#C3F53C]/12 via-emerald-500/8 to-cyan-500/10',
-    accentBorder: 'hover:border-emerald-300',
-    points: [
-      'Server-Side Rendering (SSR) & Partial Prerendering (PPR)',
-      'Sub-second Largest Contentful Paint (LCP < 0.9s)',
-      'Design system tokens & reusable atomic UI components',
-      'Mobile-first responsive architecture across all breakpoints'
-    ]
-  },
-  {
-    title: 'Robust Backend, APIs & Cloud Scalability',
-    tag: 'Cloud & Infrastructure',
-    stepNumber: '02',
-    icon: Server,
-    desc: 'Enterprise-grade microservices and serverless infrastructure powered by Node.js, Python, PostgreSQL, Supabase, and AWS. Zero-bottleneck throughput ready to handle high-concurrency spikes without latency.',
-    image: '/service-png/backend.png',
-    chips: ['Node.js', 'PostgreSQL', 'Supabase', 'Redis', 'AWS Cloud'],
-    topTerminal: 'POSTGRESQL // SUPABASE POOL',
-    metricBadge: '99.99% SLA · P99 < 18ms LATENCY',
-    ambientGlow: 'from-blue-500/12 via-indigo-500/8 to-purple-500/10',
-    accentBorder: 'hover:border-indigo-300',
-    points: [
-      'Scalable RESTful & GraphQL API gateways with rate-limiting',
-      'PostgreSQL, Supabase & Redis memory caching tiers',
-      'Microservices architecture with Docker containerization',
-      'Automated cloud auto-scaling with AWS ECS & Vercel'
-    ]
-  },
-  {
-    title: 'Cross-Device & Omnichannel Synchronization',
-    tag: 'Cross-Platform',
-    stepNumber: '03',
-    icon: Boxes,
-    desc: 'Unified digital ecosystems where desktop, tablet, and smartphone experiences stay seamlessly in sync. Offline-first PWA architectures, real-time data streaming via WebSockets, and zero data fragmentation.',
-    image: '/service-png/cross.png',
-    chips: ['PWA', 'WebSockets', 'CRM Integrations', 'Stripe Payments', 'Sync APIs'],
-    topTerminal: 'WEBSOCKET // OMNICHANNEL ENGINE',
-    metricBadge: 'REALTIME SYNC · OFFLINE FIRST',
-    ambientGlow: 'from-amber-500/12 via-orange-500/8 to-red-500/10',
-    accentBorder: 'hover:border-amber-300',
-    points: [
-      'Seamless cross-browser and cross-device visual parity',
-      'Progressive Web App (PWA) with background sync & offline caches',
-      'Low-latency WebSocket event streams and push messaging',
-      'CRM, ERP & payment gateway API orchestration'
-    ]
-  },
-  {
-    title: 'High-Speed Native & Hybrid Mobile Apps',
-    tag: 'Mobile Engineering',
-    stepNumber: '04',
-    icon: Smartphone,
-    desc: 'Bespoke iOS and Android mobile solutions built for speed, tactile fluidity, and high retention. Whether native Swift/Kotlin or high-velocity React Native, we guarantee buttery 60fps animations and biometric auth.',
-    image: '/service-png/native.png',
-    chips: ['React Native', 'Flutter', 'Swift', 'Kotlin', 'App Store QA'],
-    topTerminal: 'SWIFT & KOTLIN // REACT NATIVE',
-    metricBadge: '60 FPS METAL · ZERO JANK UI',
-    ambientGlow: 'from-sky-500/12 via-cyan-500/8 to-blue-500/10',
-    accentBorder: 'hover:border-sky-300',
-    points: [
-      'Native iOS (Swift) & Android (Kotlin) performance standards',
-      'Cross-platform velocity via modern React Native & Flutter',
-      'Biometric authentication, push notifications & deep linking',
-      'App Store & Google Play compliance guarantees'
-    ]
-  },
-  {
-    title: 'Enterprise Security & CI/CD Automated Quality',
-    tag: 'DevOps & Security',
-    stepNumber: '05',
-    icon: ShieldCheck,
-    desc: 'Zero-compromise application security, secret management, and automated testing pipelines. Every code push is validated with automated end-to-end tests, linting, and vulnerability scanning before production deploy.',
-    image: '/service-png/native2.png',
-    chips: ['OWASP Audit', 'GitHub Actions', 'Docker', 'Sentry', '99.99% SLA'],
-    topTerminal: 'OWASP AUDIT // GITHUB ACTIONS',
-    metricBadge: 'ZERO VULNERABILITY · SOC-2 READY',
-    ambientGlow: 'from-emerald-500/12 via-teal-500/8 to-zinc-500/10',
-    accentBorder: 'hover:border-emerald-300',
-    points: [
-      'OWASP Top-10 security audit compliance & pen-testing',
-      'Automated CI/CD deployment pipelines with zero downtime',
-      'End-to-end SSL encryption, JWT tokens & RBAC auth guards',
-      '99.99% uptime monitoring and automated rollback safeguards'
-    ]
-  }
+// Visual style per capability card (cycled by index). The card copy is
+// per-service and comes from src/data/service-page-details.js.
+const capabilityStyles = [
+  { image: '/service-png/frontend.png', ambientGlow: 'from-[#C3F53C]/12 via-emerald-500/8 to-cyan-500/10', accentBorder: 'hover:border-emerald-300' },
+  { image: '/service-png/backend.png', ambientGlow: 'from-blue-500/12 via-indigo-500/8 to-purple-500/10', accentBorder: 'hover:border-indigo-300' },
+  { image: '/service-png/cross.png', ambientGlow: 'from-amber-500/12 via-orange-500/8 to-red-500/10', accentBorder: 'hover:border-amber-300' },
+  { image: '/service-png/native.png', ambientGlow: 'from-sky-500/12 via-cyan-500/8 to-blue-500/10', accentBorder: 'hover:border-sky-300' },
+  { image: '/service-png/native2.png', ambientGlow: 'from-emerald-500/12 via-teal-500/8 to-zinc-500/10', accentBorder: 'hover:border-emerald-300' },
 ];
 
-// Comprehensive 6-Phase End-to-End Delivery Process
-const fullProcessPhases = [
-  {
-    step: '01',
-    phase: 'Discovery & Strategic Architecture',
-    timeframe: 'WEEK 01',
-    icon: Compass,
-    badgeColor: 'bg-blue-50 text-blue-700 border-blue-200',
-    description: 'We align on business goals, map user personas, design database schemas, and define a strict scope with clear acceptance criteria.',
-    activities: [
-      'Technical feasibility & benchmark analysis',
-      'Database schema & API architecture blueprint',
-      'User journey mapping & high-level wireframing',
-      'Defined milestone & sprint velocity plan'
-    ],
-    deliverable: 'Approved Technical PRD & Architecture Spec'
-  },
-  {
-    step: '02',
-    phase: 'UI/UX Wireframes & Design Systems',
-    timeframe: 'WEEKS 01–02',
-    icon: Layers,
-    badgeColor: 'bg-purple-50 text-purple-700 border-purple-200',
-    description: 'We craft clickable Figma prototypes and complete design systems so you test and approve every screen before any code is written.',
-    activities: [
-      'Low-fidelity wireframe flows & layout testing',
-      'Interactive clickable prototype in Figma',
-      'Design tokens (colors, typography, states, dark mode)',
-      'Client design review & milestone sign-off'
-    ],
-    deliverable: 'Complete Clickable Figma Prototype'
-  },
-  {
-    step: '03',
-    phase: 'Agile Sprint Execution & Core Build',
-    timeframe: 'WEEKS 03–06',
-    icon: Workflow,
-    badgeColor: 'bg-emerald-50 text-emerald-700 border-emerald-200',
-    description: 'We code in bi-weekly agile sprints with working software delivered to a private staging URL every single week for your review.',
-    activities: [
-      'Frontend & backend modular implementation',
-      'Database modeling & secure API integration',
-      'Weekly live staging demos on staging URL',
-      'Iterative feedback integration without delays'
-    ],
-    deliverable: 'Live Staging Builds Every 14 Days'
-  },
-  {
-    step: '04',
-    phase: 'QA, Security & Performance Benchmarks',
-    timeframe: 'WEEK 07',
-    icon: Gauge,
-    badgeColor: 'bg-amber-50 text-amber-700 border-amber-200',
-    description: 'Rigorous cross-device testing across 20+ real phones and browsers, security vulnerability scans, and Core Web Vitals optimization.',
-    activities: [
-      'Cross-browser & device matrix testing',
-      'Automated unit & end-to-end testing suites',
-      'Lighthouse 90+ Core Web Vitals audit',
-      'OWASP vulnerability & security checks'
-    ],
-    deliverable: 'QA Test Sign-off & Performance Audit'
-  },
-  {
-    step: '05',
-    phase: 'Zero-Downtime Deployment & Go-Live',
-    timeframe: 'WEEK 08',
-    icon: Rocket,
-    badgeColor: 'bg-rose-50 text-rose-700 border-rose-200',
-    description: 'Seamless deployment to production with CDN routing, SSL configuration, DNS migration, analytics setup, and Google Search Console indexing.',
-    activities: [
-      'Production cloud provisioning & CDN caching',
-      'Zero-downtime DNS cutover migration',
-      'Google Analytics 4 & Search Console setup',
-      'Technical SEO verification & XML sitemaps'
-    ],
-    deliverable: 'Production Launch & Full Source Code Transfer'
-  },
-  {
-    step: '06',
-    phase: 'Post-Launch Warranty, SLA & Evolution',
-    timeframe: 'ONGOING',
-    icon: Activity,
-    badgeColor: 'bg-teal-50 text-teal-700 border-teal-200',
-    description: '30-day dedicated post-launch warranty, 24/7 uptime monitoring, performance maintenance, and ongoing agile sprint improvements.',
-    activities: [
-      '30-day bug-free warranty guarantee',
-      'Uptime & error monitoring (Sentry, Datadog)',
-      'Routine library & security patch updates',
-      'Feature backlog scaling & next-phase roadmap'
-    ],
-    deliverable: 'Dedicated Support Channel & SLA Guarantee'
-  }
-];
-
-// Core Agile Pillars
-const agilePillars = [
-  {
-    icon: Repeat,
-    badge: 'CADENCE',
-    title: '2-Week Sprint Cadence',
-    desc: 'Work is broken into predictable 14-day sprint cycles with defined story points, clear acceptance criteria, and transparent milestone commitments.'
-  },
-  {
-    icon: FileCode2,
-    badge: 'DE-RISKED',
-    title: 'Free First Wireframe (Sprint 0)',
-    desc: 'We de-risk your investment by delivering your initial wireframe and architecture roadmap for free before any long-term contract is signed.'
-  },
-  {
-    icon: Globe,
-    badge: 'TRANSPARENCY',
-    title: 'Live Staging & Weekly Demos',
-    desc: 'You test real, working software every week on a private staging link. No static slide decks — see actual progress in real time.'
-  },
-  {
-    icon: Kanban,
-    badge: 'FLEXIBILITY',
-    title: 'Adaptive Scope Flexibility',
-    desc: 'Market conditions change. Re-prioritize your product backlog at the start of any sprint without painful change orders or penalties.'
-  },
-  {
-    icon: Users,
-    badge: 'COLLABORATION',
-    title: 'Direct Engineer Access',
-    desc: 'Collaborate directly with your dedicated Scrum Master and engineers in a shared Slack or Teams channel. Zero middlemen, zero miscommunication.'
-  },
-  {
-    icon: ShieldCheck,
-    badge: 'OWNERSHIP',
-    title: '100% Code & IP Ownership',
-    desc: 'Every commit belongs to you. Complete Git repository, documentation, deployment scripts, and credentials handed over at milestone completion.'
-  }
+// Badge colour per process phase (cycled by index). Phase copy, the working
+// model and the delivery cycle are per-service (src/data/service-page-details.js).
+const phaseBadgeColors = [
+  'bg-blue-50 text-blue-700 border-blue-200',
+  'bg-purple-50 text-purple-700 border-purple-200',
+  'bg-emerald-50 text-emerald-700 border-emerald-200',
+  'bg-amber-50 text-amber-700 border-amber-200',
+  'bg-rose-50 text-rose-700 border-rose-200',
+  'bg-teal-50 text-teal-700 border-teal-200',
 ];
 
 // Verified Client Testimonials for Scattered-to-Arranged Section (Images 3 & 4)
@@ -782,7 +598,22 @@ const getHeroVisualData = (slug: string) => {
   }
 };
 
-export default function ServicePageTemplate({ page }: { page: ServicePage }) {
+// Takes only the slug: the page copy is read from the data modules here, so it
+// isn't serialized a second time into the RSC payload (as a `page` prop was).
+export default function ServicePageTemplate({ slug }: { slug: string }) {
+  const page = getServicePage(slug)!;
+  const details = getServiceDetails(slug);
+  const capabilities: Capability[] = details.capabilities.items;
+  const workingPillars: Pillar[] = details.workingModel.pillars;
+  const cycleSteps: CycleStep[] = details.workingModel.cycle.steps;
+  const phases: Phase[] = details.phases.items;
+  // Same shape the process section renders: numbered, with icon + badge colour
+  const processPhases = phases.map((p, i) => ({
+    ...p,
+    step: String(i + 1).padStart(2, '0'),
+    icon: iconFor(p.icon),
+    badgeColor: phaseBadgeColors[i % phaseBadgeColors.length],
+  }));
   const [activeOfferingIndex, setActiveOfferingIndex] = useState(-1);
   const [isTestimonialsArranged, setIsTestimonialsArranged] = useState(false);
   const cardsContainerRef = useRef<HTMLDivElement | null>(null);
@@ -882,7 +713,9 @@ export default function ServicePageTemplate({ page }: { page: ServicePage }) {
   }, [page.offerings.items.length]);
 
   const url = `${BASE_URL}/services/${page.slug}`;
-  const caseStudies = page.caseStudies.map((s: string) => getProjectBySlug(s)).filter(Boolean);
+  const caseStudies = page.caseStudies
+    .map((s: string) => getProjectBySlug(s))
+    .filter((p): p is NonNullable<typeof p> => Boolean(p));
   const solutions = page.solutions
     .map((s: string) => solutionsData.find((x: { slug: string }) => x.slug === s))
     .filter(Boolean) as { slug: string; title: string }[];
@@ -959,9 +792,9 @@ export default function ServicePageTemplate({ page }: { page: ServicePage }) {
           className="absolute inset-0 bg-white flex flex-col items-center justify-center mix-blend-screen pointer-events-none z-10 px-4 sm:px-6 lg:px-8"
         >
           <div className="w-full max-w-5xl mx-auto flex flex-col items-center justify-center">
-            <h1 className="font-display font-black text-5xl sm:text-7xl md:text-8xl lg:text-9xl text-black tracking-[-0.035em] leading-[0.98] sm:leading-[0.92] max-w-5xl mx-auto text-balance uppercase text-center">
+            <p className="font-display font-black text-5xl sm:text-7xl md:text-8xl lg:text-9xl text-black tracking-[-0.035em] leading-[0.98] sm:leading-[0.92] max-w-5xl mx-auto text-balance uppercase text-center">
               {page.name}
-            </h1>
+            </p>
             {/* Button spacer offset so vertical centering matches foreground */}
             <div className="mt-8 sm:mt-12 lg:mt-14 h-14 sm:h-16 opacity-0" />
           </div>
@@ -996,10 +829,10 @@ export default function ServicePageTemplate({ page }: { page: ServicePage }) {
 
         {/* 4. Foreground Interactive Layer (Accessible Title & Button) */}
         <div className="relative z-20 w-full max-w-5xl mx-auto flex flex-col items-center justify-center px-4 sm:px-6 lg:px-8 pointer-events-none">
-          {/* Transparent Title for Screen Readers and Spatial Alignment */}
-          <h1 className="font-display font-black text-5xl sm:text-7xl md:text-8xl lg:text-9xl tracking-[-0.035em] leading-[0.98] sm:leading-[0.92] max-w-5xl mx-auto text-balance uppercase text-center opacity-0 select-none">
+          {/* Invisible spacer for alignment — the page's real <h1> is in the intro section below */}
+          <p aria-hidden="true" className="font-display font-black text-5xl sm:text-7xl md:text-8xl lg:text-9xl tracking-[-0.035em] leading-[0.98] sm:leading-[0.92] max-w-5xl mx-auto text-balance uppercase text-center opacity-0 select-none">
             {page.name}
-          </h1>
+          </p>
 
           {/* Minimal Aesthetic Action Button */}
           <div className="mt-8 sm:mt-12 lg:mt-14 pointer-events-auto">
@@ -1039,6 +872,34 @@ export default function ServicePageTemplate({ page }: { page: ServicePage }) {
           </div>
         </section>
       )}
+
+      {/* ── INTRO: keyword H1, overview and approach (per service) ── */}
+      <section className="max-w-6xl mx-auto px-5 pt-20 pb-6">
+        <nav aria-label="Breadcrumb" className="text-sm text-zinc-500 mb-8">
+          <Link href="/" className="hover:text-zinc-950">Home</Link> /{' '}
+          <Link href="/services" className="hover:text-zinc-950">Services</Link> /{' '}
+          <span className="text-zinc-800">{page.name}</span>
+        </nav>
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14">
+          <div className="lg:col-span-5">
+            <p className="text-xs font-mono font-bold uppercase tracking-[0.2em] text-[#DE5D26] mb-4">{page.eyebrow}</p>
+            <h1 className="font-display text-4xl sm:text-5xl font-bold tracking-tight text-zinc-950 leading-[1.05]">
+              {page.h1}
+            </h1>
+          </div>
+          <div className="lg:col-span-7 space-y-5 text-lg text-zinc-600 leading-relaxed">
+            {page.intro.map((p: string) => <p key={p}>{p}</p>)}
+          </div>
+        </div>
+        <div className="mt-16 rounded-[2rem] bg-[#F6F2EB] border border-stone-200/80 p-8 sm:p-12">
+          <h2 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-zinc-950 mb-6">
+            {page.approach.heading}
+          </h2>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 text-zinc-700 leading-relaxed">
+            {page.approach.paragraphs.map((p: string) => <p key={p}>{p}</p>)}
+          </div>
+        </div>
+      </section>
 
       {/* ── 2. EXPANDABLE HOVER ACCORDION SECTION (IMAGE 1 SPEC WITH 3D PYRAMID ART) ── */}
       <section id="modular-specializations" className="py-24 px-5 bg-white relative">
@@ -1178,20 +1039,27 @@ export default function ServicePageTemplate({ page }: { page: ServicePage }) {
           <div className="mb-16">
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-md bg-white text-zinc-800 text-[11px] font-mono font-bold uppercase tracking-widest mb-3 border border-zinc-200">
               <Cpu className="w-3.5 h-3.5 text-[#DE5D26]" />
-              <span>Full-Stack Capabilities</span>
+              <span>{details.capabilities.badge}</span>
             </div>
             <h2 className={sectionTitle}>
-              Production-grade engineering from UI to database
+              {details.capabilities.heading}
             </h2>
             <p className={sectionSubtitle}>
-              Every system we engineer combines modern front-end ergonomics, scalable cloud backends, and multi-device synchronization built to scale with your business.
+              {details.capabilities.subtitle}
             </p>
           </div>
 
           <div className="space-y-12">
-            {engineeringPillars.map((pillar, index) => {
+            {capabilities.map((cap, index) => {
               const isEven = index % 2 === 0;
-              const IconComp = pillar.icon;
+              const IconComp = iconFor(cap.icon);
+              const pillar = {
+                ...capabilityStyles[index % capabilityStyles.length],
+                ...cap,
+                stepNumber: String(index + 1).padStart(2, '0'),
+                topTerminal: cap.terminal,
+                metricBadge: cap.badge,
+              };
               return (
                 <div
                   key={pillar.title}
@@ -1300,20 +1168,20 @@ export default function ServicePageTemplate({ page }: { page: ServicePage }) {
             <div className="text-center max-w-3xl mx-auto mb-16">
               <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-zinc-900 border border-zinc-800 text-[#C3F53C] text-xs font-mono font-semibold tracking-wider uppercase mb-5">
                 <Repeat className="w-3.5 h-3.5 text-[#C3F53C]" />
-                <span>THE AGILE WAY • ZERO SURPRISE DELIVERY</span>
+                <span>{details.workingModel.badge}</span>
               </div>
               <h2 className="font-display text-3xl sm:text-5xl font-bold tracking-tight text-white mb-6">
-                How we work: Agile methodology & sprint framework
+                {details.workingModel.heading}
               </h2>
               <p className="text-zinc-400 text-base sm:text-lg leading-relaxed font-light">
-                We eliminate the risks of traditional waterfall agency contracts by building your product in rapid, transparent 2-week agile sprints. You get continuous visibility, weekly staging demos, and the flexibility to adapt priorities as your vision evolves.
+                {details.workingModel.subtitle}
               </p>
             </div>
 
-            {/* Agile Principles Grid */}
+            {/* Working-model Principles Grid */}
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-16">
-              {agilePillars.map((p) => {
-                const IconComp = p.icon;
+              {workingPillars.map((p) => {
+                const IconComp = iconFor(p.icon);
                 return (
                   <div
                     key={p.title}
@@ -1340,71 +1208,40 @@ export default function ServicePageTemplate({ page }: { page: ServicePage }) {
               })}
             </div>
 
-            {/* 14-Day Sprint Lifecycle Blueprint Timeline */}
+            {/* Delivery cycle timeline (per service) */}
             <div className="rounded-[2.5rem] bg-zinc-900/90 p-8 sm:p-12 lg:p-14 relative overflow-hidden border border-zinc-800 shadow-2xl backdrop-blur-md">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-10 pb-6 border-b border-zinc-800">
                 <div>
                   <span className="text-xs font-mono font-bold text-[#C3F53C] uppercase tracking-widest block mb-1">
-                    Continuous Delivery Loop
+                    {details.workingModel.cycle.label}
                   </span>
                   <h3 className="font-display text-2xl sm:text-3xl font-bold text-white tracking-tight">
-                    The 14-Day Sprint Lifecycle
+                    {details.workingModel.cycle.heading}
                   </h3>
                 </div>
                 <div className="flex items-center gap-2 text-xs font-mono text-zinc-400">
                   <span className="w-2 h-2 rounded-full bg-[#C3F53C] animate-pulse" />
-                  <span>Velocity-Tracked • Live Staging • Clean IP</span>
+                  <span>{details.workingModel.cycle.meta}</span>
                 </div>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 relative">
-                <div className="bg-zinc-950/80 border border-zinc-800/90 rounded-2xl p-6 relative group hover:border-zinc-700 transition-colors">
-                  <div className="flex items-center justify-between mb-4">
-                    <span className="text-[11px] font-mono font-bold text-[#C3F53C] bg-zinc-900 px-2.5 py-0.5 rounded-full border border-zinc-800">DAYS 01–02</span>
-                    <Kanban className="w-4 h-4 text-zinc-500" />
-                  </div>
-                  <h4 className="font-bold text-lg text-white mb-2">1. Sprint Planning</h4>
-                  <p className="text-xs text-zinc-400 leading-relaxed font-light mb-4">User stories groomed, acceptance criteria locked, story point commitments agreed.</p>
-                  <div className="pt-3 border-t border-zinc-900 text-[11px] font-mono text-zinc-500">
-                    OUTPUT: Locked Sprint Backlog
-                  </div>
-                </div>
-
-                <div className="bg-zinc-950/80 border border-zinc-800/90 rounded-2xl p-6 relative group hover:border-zinc-700 transition-colors">
-                  <div className="flex items-center justify-between mb-4">
-                    <span className="text-[11px] font-mono font-bold text-[#C3F53C] bg-zinc-900 px-2.5 py-0.5 rounded-full border border-zinc-800">DAYS 03–10</span>
-                    <Terminal className="w-4 h-4 text-zinc-500" />
-                  </div>
-                  <h4 className="font-bold text-lg text-white mb-2">2. Focused Build</h4>
-                  <p className="text-xs text-zinc-400 leading-relaxed font-light mb-4">Daily async standups, test-driven code execution, continuous integration to dev branches.</p>
-                  <div className="pt-3 border-t border-zinc-900 text-[11px] font-mono text-zinc-500">
-                    OUTPUT: Git Commits & Test Suites
-                  </div>
-                </div>
-
-                <div className="bg-zinc-950/80 border border-zinc-800/90 rounded-2xl p-6 relative group hover:border-zinc-700 transition-colors">
-                  <div className="flex items-center justify-between mb-4">
-                    <span className="text-[11px] font-mono font-bold text-[#C3F53C] bg-zinc-900 px-2.5 py-0.5 rounded-full border border-zinc-800">DAYS 11–13</span>
-                    <Globe className="w-4 h-4 text-zinc-500" />
-                  </div>
-                  <h4 className="font-bold text-lg text-white mb-2">3. Demo & QA</h4>
-                  <p className="text-xs text-zinc-400 leading-relaxed font-light mb-4">Live walkthrough on private staging URL, client feedback incorporated directly.</p>
-                  <div className="pt-3 border-t border-zinc-900 text-[11px] font-mono text-zinc-500">
-                    OUTPUT: Staging URL Validation
-                  </div>
-                </div>
-
-                <div className="bg-zinc-950/80 border border-zinc-800/90 rounded-2xl p-6 relative group hover:border-zinc-700 transition-colors">
-                  <div className="flex items-center justify-between mb-4">
-                    <span className="text-[11px] font-mono font-bold text-[#C3F53C] bg-zinc-900 px-2.5 py-0.5 rounded-full border border-zinc-800">DAY 14</span>
-                    <Rocket className="w-4 h-4 text-zinc-500" />
-                  </div>
-                  <h4 className="font-bold text-lg text-white mb-2">4. Release & Retro</h4>
-                  <p className="text-xs text-zinc-400 leading-relaxed font-light mb-4">Milestone pushed to staging/production, sprint retrospective held, next sprint planned.</p>
-                  <div className="pt-3 border-t border-zinc-900 text-[11px] font-mono text-zinc-500">
-                    OUTPUT: Production Deploy & Retro
-                  </div>
-                </div>
+                {cycleSteps.map((step, i) => {
+                  const StepIcon = iconFor(step.icon);
+                  return (
+                    <div key={step.title} className="bg-zinc-950/80 border border-zinc-800/90 rounded-2xl p-6 relative group hover:border-zinc-700 transition-colors">
+                      <div className="flex items-center justify-between mb-4">
+                        <span className="text-[11px] font-mono font-bold text-[#C3F53C] bg-zinc-900 px-2.5 py-0.5 rounded-full border border-zinc-800">{step.when}</span>
+                        <StepIcon className="w-4 h-4 text-zinc-500" />
+                      </div>
+                      <h4 className="font-bold text-lg text-white mb-2">{i + 1}. {step.title}</h4>
+                      <p className="text-xs text-zinc-400 leading-relaxed font-light mb-4">{step.desc}</p>
+                      <div className="pt-3 border-t border-zinc-900 text-[11px] font-mono text-zinc-500">
+                        OUTPUT: {step.output}
+                      </div>
+                    </div>
+                  );
+                })}
               </div>
             </div>
           </div>
@@ -1491,13 +1328,13 @@ export default function ServicePageTemplate({ page }: { page: ServicePage }) {
               Our complete {page.name.toLowerCase()} process: How we do it
             </h2>
             <p className={sectionSubtitle}>
-              From the initial architecture call to post-launch scaling, here is the exact 6-phase roadmap that ensures on-time, zero-defect delivery.
+              {details.phases.subtitle}
             </p>
           </div>
 
           {/* Visual Step Progress Tracker */}
           <div className="hidden lg:grid grid-cols-6 gap-3 mb-12 pb-6 border-b border-zinc-200/80">
-            {fullProcessPhases.map((phase) => (
+            {processPhases.map((phase) => (
               <div key={phase.step} className="flex flex-col gap-1.5">
                 <div className="flex items-center gap-2">
                   <span className="w-6 h-6 rounded-lg bg-zinc-950 text-[#C3F53C] font-mono font-bold text-xs flex items-center justify-center">
@@ -1519,7 +1356,7 @@ export default function ServicePageTemplate({ page }: { page: ServicePage }) {
 
           {/* 6-Phase Responsive Bento Grid */}
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
-            {fullProcessPhases.map((phase) => {
+            {processPhases.map((phase) => {
               const PhaseIcon = phase.icon;
               return (
                 <div
@@ -1601,32 +1438,32 @@ export default function ServicePageTemplate({ page }: { page: ServicePage }) {
           </div>
           <div className="lg:col-span-9">
             <p className="text-xl sm:text-2xl lg:text-3xl text-zinc-900 leading-snug font-normal tracking-tight">
-              For over 6 years, we&apos;ve been helping startups, scale-ups and global companies transform ambitious ideas into successful digital products. Our work combines technical rigor with agile velocity, but what matters most to us is building long-term partnerships and delivering measurable business value.
+              {details.whyIntro}
             </p>
           </div>
         </div>
 
         {/* Top Bento Row: 3 Cards (Pastel Mint & Soft Gray) */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
-          {/* Card 1: 6+ Years */}
+          {/* Cards 1–2: service-specific reasons (page.whyUs) */}
           <div className="bg-[#E8F7F3] rounded-[2rem] p-8 sm:p-10 flex flex-col justify-between min-h-[230px] border border-emerald-100/70 shadow-xs">
             <Star className="w-8 h-8 text-zinc-800 stroke-[1.5]" />
             <div>
-              <div className="font-display text-4xl sm:text-5xl font-bold text-zinc-950 tracking-tight mb-2">
-                6+
-              </div>
-              <div className="text-xs font-mono font-semibold uppercase tracking-wider text-zinc-700">
-                Years of Experience
-              </div>
+              <h3 className="font-display text-xl sm:text-2xl font-bold text-zinc-950 leading-tight mb-2">
+                {page.whyUs[0].title}
+              </h3>
+              <p className="text-sm text-zinc-600 leading-relaxed">{page.whyUs[0].desc}</p>
             </div>
           </div>
 
-          {/* Card 2: Recognized Awards / Engineering */}
           <div className="bg-[#F3F4F6] rounded-[2rem] p-8 sm:p-10 flex flex-col justify-between min-h-[230px] border border-zinc-200/60 shadow-xs">
             <Trophy className="w-8 h-8 text-zinc-800 stroke-[1.5]" />
-            <h3 className="font-display text-xl sm:text-2xl font-bold text-zinc-950 leading-tight">
-              Recognized for high-velocity agile delivery & clean code
-            </h3>
+            <div>
+              <h3 className="font-display text-xl sm:text-2xl font-bold text-zinc-950 leading-tight mb-2">
+                {page.whyUs[1].title}
+              </h3>
+              <p className="text-sm text-zinc-600 leading-relaxed">{page.whyUs[1].desc}</p>
+            </div>
           </div>
 
           {/* Card 3: 50+ Projects */}
@@ -1645,20 +1482,25 @@ export default function ServicePageTemplate({ page }: { page: ServicePage }) {
 
         {/* Bottom Bento Row: 2 Wide Cards */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          {/* Card 4: Long-term partnerships */}
+          {/* Cards 4–5: service-specific reasons (page.whyUs) */}
           <div className="bg-[#F3F4F6] rounded-[2rem] p-8 sm:p-10 flex flex-col justify-between min-h-[210px] border border-zinc-200/60 shadow-xs">
             <Briefcase className="w-8 h-8 text-zinc-800 stroke-[1.5]" />
-            <h3 className="font-display text-xl sm:text-2xl font-bold text-zinc-950 leading-tight">
-              Long-term partnerships with startups & global brands across 10+ countries
-            </h3>
+            <div>
+              <h3 className="font-display text-xl sm:text-2xl font-bold text-zinc-950 leading-tight mb-2">
+                {page.whyUs[2].title}
+              </h3>
+              <p className="text-sm text-zinc-600 leading-relaxed">{page.whyUs[2].desc}</p>
+            </div>
           </div>
 
-          {/* Card 5: In-house strategy, design & development */}
           <div className="bg-[#F3F4F6] rounded-[2rem] p-8 sm:p-10 flex flex-col justify-between min-h-[210px] border border-zinc-200/60 shadow-xs">
             <Repeat className="w-8 h-8 text-zinc-800 stroke-[1.5]" />
-            <h3 className="font-display text-xl sm:text-2xl font-bold text-zinc-950 leading-tight">
-              Strategy, design & development – all in-house with direct engineer access
-            </h3>
+            <div>
+              <h3 className="font-display text-xl sm:text-2xl font-bold text-zinc-950 leading-tight mb-2">
+                {page.whyUs[3].title}
+              </h3>
+              <p className="text-sm text-zinc-600 leading-relaxed">{page.whyUs[3].desc}</p>
+            </div>
           </div>
         </div>
       </section>

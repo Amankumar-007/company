@@ -195,7 +195,9 @@ export default function Header() {
                     className={styles.navIndicator}
                     style={{
                       transform: pathname === item.href ? 'scaleX(1)' : 'scaleX(0)',
-                      transition: 'transform 0.3s ease',
+                      opacity: pathname === item.href ? 1 : 0,
+                      visibility: pathname === item.href ? 'visible' : 'hidden',
+                      transition: 'transform 0.3s ease, opacity 0.2s ease',
                     }}
                   />
                 </Link>

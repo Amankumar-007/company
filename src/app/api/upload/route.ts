@@ -1,12 +1,34 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createHash } from 'crypto'
+import { rateLimited } from '@/lib/leads'
 
 const CLOUD_NAME = process.env.CLOUDINARY_CLOUD_NAME!
 const API_KEY = process.env.CLOUDINARY_API_KEY!
 const API_SECRET = process.env.CLOUDINARY_API_SECRET!
 
 const MAX_FILE_SIZE = 10 * 1024 * 1024 // 10MB
-const ALLOWED_TYPES = ['image/jpeg', 'image/jpg', 'image/png', 'image/gif', 'image/webp', 'image/svg+xml']
+
+// Images go to Cloudinary's image pipeline; documents are stored as "raw" files.
+// This must match the contact form's file picker (accept="image/*,.pdf,.doc,.docx,.txt,.zip").
+const IMAGE_TYPES = ['image/jpeg', 'image/jpg', 'image/png', 'image/gif', 'image/webp', 'image/svg+xml']
+const DOCUMENT_TYPES: Record<string, string> = {
+  'application/pdf': 'pdf',
+  'application/msword': 'doc',
+  'application/vnd.openxmlformats-officedocument.wordprocessingml.document': 'docx',
+  'text/plain': 'txt',
+  'application/zip': 'zip',
+  'application/x-zip-compressed': 'zip',
+}
+const DOCUMENT_EXTENSIONS = ['pdf', 'doc', 'docx', 'txt', 'zip']
+
+/** 'image' | 'raw' for a supported file, or null. Falls back to the extension when the browser sends no/generic MIME type (common for .zip/.docx on Windows). */
+function resourceTypeFor(file: File): 'image' | 'raw' | null {
+  if (IMAGE_TYPES.includes(file.type)) return 'image'
+  if (file.type in DOCUMENT_TYPES) return 'raw'
+  const ext = file.name.split('.').pop()?.toLowerCase() ?? ''
+  const generic = file.type === '' || file.type === 'application/octet-stream'
+  return generic && DOCUMENT_EXTENSIONS.includes(ext) ? 'raw' : null
+}
 
 /**
  * Generate a Cloudinary signed upload signature.
@@ -36,6 +58,11 @@ export async function POST(request: NextRequest) {
       )
     }
 
+    // Public endpoint that stores files in our Cloudinary account — cap per-visitor volume
+    if (rateLimited(request, 'upload', 20)) {
+      return NextResponse.json({ message: 'Too many uploads. Please try again in a few minutes.' }, { status: 429 })
+    }
+
     const formData = await request.formData()
     const file = formData.get('file') as File
     const folder = (formData.get('folder') as string) || 'uploads'
@@ -49,9 +76,10 @@ export async function POST(request: NextRequest) {
         { status: 400 }
       )
     }
-    if (!ALLOWED_TYPES.includes(file.type)) {
+    const resourceType = resourceTypeFor(file)
+    if (!resourceType) {
       return NextResponse.json(
-        { message: `File type "${file.type}" not supported. Use JPEG, PNG, GIF, WebP or SVG.` },
+        { message: `"${file.name}" isn't a supported file type. Use JPEG, PNG, GIF, WebP, SVG, PDF, DOC, DOCX, TXT or ZIP.` },
         { status: 400 }
       )
     }
@@ -72,7 +100,7 @@ export async function POST(request: NextRequest) {
     console.log(`[upload] Uploading "${file.name}" (${file.type}, ${(file.size / 1024).toFixed(0)}KB) → Cloudinary/${folder}`)
 
     const res = await fetch(
-      `https://api.cloudinary.com/v1_1/${CLOUD_NAME}/image/upload`,
+      `https://api.cloudinary.com/v1_1/${CLOUD_NAME}/${resourceType}/upload`,
       { method: 'POST', body: cloudForm }
     )
 
@@ -91,7 +119,8 @@ export async function POST(request: NextRequest) {
       file: {
         url: result.secure_url,
         publicId: result.public_id,
-        format: result.format,
+        // raw uploads (pdf/doc/zip…) have no `format` in Cloudinary's response
+        format: result.format ?? file.name.split('.').pop()?.toLowerCase() ?? '',
         size: result.bytes,
         width: result.width,
         height: result.height,
