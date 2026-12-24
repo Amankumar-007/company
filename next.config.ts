@@ -19,9 +19,14 @@ const nextConfig: NextConfig = {
   // Remove X-Powered-By header (security + cleanliness)
   poweredByHeader: false,
 
-  // Blog posts are saved through a Server Action; the default limit is 1MB
   experimental: {
-    serverActions: { bodySizeLimit: '4mb' },
+    serverActions: {
+      // Blog posts are saved through a Server Action; the default limit is 1MB
+      bodySizeLimit: '4mb',
+      // Sign-in and saving also work if the web server in front doesn't pass on
+      // the site's own host name
+      allowedOrigins: ['www.twofloww.in', 'twofloww.in'],
+    },
   },
 
   // Image optimization config

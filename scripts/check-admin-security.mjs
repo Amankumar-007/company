@@ -201,6 +201,9 @@ try {
   check('sixth wrong password from one visitor is blocked', last.html.includes('Too many attempts'))
   check('  even with the right password', !cookieHeader((await signIn(ADMIN, PASSWORD, '10.0.0.3')).res))
 
+  for (let i = 0; i < 6; i++) last = await signIn(ADMIN, 'wrong', `1.2.3.${i}, 10.0.0.4`)
+  check('  and cannot dodge that by inventing addresses', last.html.includes('Too many attempts'))
+
   const upload = async (folder, headers = {}) => {
     const form = new FormData()
     form.append('file', new File(['x'], 'x.exe', { type: 'application/x-msdownload' }))

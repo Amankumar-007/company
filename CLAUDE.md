@@ -59,12 +59,15 @@ The session cookie (`src/utils/supabase/cookies.ts`) is HttpOnly and lasts 8 hou
 - The address is the server-only `ADMIN_PATH` environment variable. `src/proxy.ts` rewrites it to `src/app/cms-panel` and answers the ordinary 404 for `/cms-panel` itself. If it's unset or weak, the panel is off.
 - **Never put the address in client code, `next.config.ts` (rewrites there are published in the browser bundle), robots, sitemap or llms.txt.** Pass `adminPath` from a server page as a prop. In root-layout components use `useIsAdmin()`, not `usePathname()`.
 - Every admin page **and** every Server Action must call `requireAdmin()` (`src/lib/admin/auth.ts`). It checks the address, the Supabase session, and that the confirmed email is in `ADMIN_EMAILS`. A Supabase login alone isn't enough, because sign-up may be open.
-- Writes go through Server Actions in `src/lib/admin/actions.ts`, which validate their input. Login attempts are limited per server instance (`src/lib/rate-limit.ts`).
+- Writes go through Server Actions in `src/lib/admin/actions.ts`, which validate their input. Login attempts are limited in memory (`src/lib/rate-limit.ts`).
 - `SiteAnalytics` doesn't render on admin pages, so analytics never records the address.
 
 ### Deployment
 
-Vercel deploys `master` to production itself. `.github/workflows/development.yml` checks pull requests and `develop`, then deploys `develop` as a Vercel preview (`vercel.json` stops Vercel from also deploying that branch).
+The site runs on an Ubuntu server under PM2, behind a web server such as Nginx. `.github/workflows/deploy.yml` checks pull requests, then deploys `master` (live, port 3100) and `develop` (development, port 3101) over SSH. `scripts/deploy-on-server.sh` builds each release in its own folder, tries it on a spare port and only then switches; settings live in `shared/.env` on the server. Setup and rollback: `docs/vps-deploy.md`.
+
+- Start it with `next start -H localhost`, not `-H 127.0.0.1`: with the latter, the admin rewrite in `src/proxy.ts` fails.
+- Attempt limits read the last `X-Forwarded-For` entry and are kept in memory, so run a single process.
 
 ### Uploads & email
 
