@@ -1,4 +1,4 @@
-import { createClient } from '@/utils/supabase/server'
+import { requireAdmin } from '@/lib/admin/auth'
 import { Eye, Download, Mail, DollarSign, Calendar, MessageSquare, Briefcase } from 'lucide-react'
 
 // Helper to generate initials from a name
@@ -12,7 +12,7 @@ function getInitials(name: string) {
 }
 
 export default async function AdminSubmissionsPage() {
-  const supabase = await createClient()
+  const { supabase } = await requireAdmin()
   
   const { data: submissions } = await supabase
     .from('contacts')

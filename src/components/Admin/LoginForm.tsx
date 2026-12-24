@@ -1,37 +1,11 @@
 'use client'
 
-import { useState, useRef } from 'react'
-import { useRouter } from 'next/navigation'
-import { createClient } from '@/utils/supabase/client'
+import { useActionState } from 'react'
+import { signIn } from '@/lib/admin/actions'
 import { ArrowRight, Lock } from 'lucide-react'
 
-export default function LoginPage() {
-  const [email, setEmail] = useState('')
-  const [password, setPassword] = useState('')
-  const [error, setError] = useState<string | null>(null)
-  const [loading, setLoading] = useState(false)
-  const router = useRouter()
-  // Memoize supabase client to prevent new auth listener registrations on each render
-  const supabaseRef = useRef(createClient())
-  const supabase = supabaseRef.current
-
-  const handleLogin = async (e: React.FormEvent) => {
-    e.preventDefault()
-    setLoading(true)
-    setError(null)
-
-    const { error: signInError } = await supabase.auth.signInWithPassword({
-      email,
-      password,
-    })
-
-    if (signInError) {
-      setError(signInError.message)
-      setLoading(false)
-    } else {
-      router.push('/admin')
-    }
-  }
+export default function LoginForm() {
+  const [{ error }, formAction, loading] = useActionState(signIn, { error: null })
 
   return (
     <div className="flex items-center justify-center min-h-screen bg-[#f2f1ec] absolute inset-0 z-[100] px-4 font-sans">
@@ -45,7 +19,7 @@ export default function LoginPage() {
           <p className="mt-2 text-sm text-neutral-500 font-medium">Please sign in to continue</p>
         </div>
 
-        <form className="space-y-6" onSubmit={handleLogin}>
+        <form className="space-y-6" action={formAction}>
           <div className="space-y-5">
             <div>
               <label className="block text-xs font-semibold text-neutral-600 uppercase tracking-wider mb-2">Email address</label>
@@ -54,8 +28,8 @@ export default function LoginPage() {
                 required
                 className="w-full px-4 py-3 bg-neutral-50 border border-neutral-200 rounded-xl text-neutral-900 placeholder-neutral-400 focus:outline-none focus:ring-2 focus:ring-[#ea580c] focus:border-transparent transition-all duration-200"
                 placeholder="admin@example.com"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
+                name="email"
+                autoComplete="username"
               />
             </div>
             <div>
@@ -65,8 +39,8 @@ export default function LoginPage() {
                 required
                 className="w-full px-4 py-3 bg-neutral-50 border border-neutral-200 rounded-xl text-neutral-900 placeholder-neutral-400 focus:outline-none focus:ring-2 focus:ring-[#ea580c] focus:border-transparent transition-all duration-200"
                 placeholder="••••••••"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
+                name="password"
+                autoComplete="current-password"
               />
             </div>
           </div>

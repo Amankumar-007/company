@@ -1,0 +1,95 @@
+# Every pull request and every push to `develop` is built and security-checked.
+# Pushes to `develop` that pass are then deployed to Vercel as a preview.
+# Production is untouched: Vercel still deploys `master` itself.
+#
+# Needs three repository secrets (Settings → Secrets and variables → Actions):
+#   VERCEL_TOKEN, VERCEL_ORG_ID, VERCEL_PROJECT_ID
+# The site's own settings stay in Vercel (Preview environment); see .env.example.
+name: Development
+
+on:
+  push:
+    branches: [develop]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: development-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    name: Build and security checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+
+      # These two already report older problems, so they inform but don't block.
+      - name: Lint
+        run: npm run lint
+        continue-on-error: true
+      - name: Type check
+        run: npx tsc --noEmit
+        continue-on-error: true
+
+      - name: Build
+        run: npm run build
+        env:
+          # A fake Supabase from the check script, so no real secrets are needed here
+          NEXT_PUBLIC_SUPABASE_URL: http://127.0.0.1:54399
+          NEXT_PUBLIC_SUPABASE_ANON_KEY: test
+      - name: Check that the admin panel is locked
+        run: npm run test:security
+
+  deploy:
+    name: Deploy development version
+    needs: check
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment:
+      name: development
+      url: ${{ steps.deploy.outputs.url }}
+    env:
+      VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+      VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+      VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+      VERCEL_CLI: vercel@69.10.0
+    steps:
+      - name: Check that the secrets are set
+        run: |
+          missing=0
+          for name in VERCEL_TOKEN VERCEL_ORG_ID VERCEL_PROJECT_ID; do
+            if [ -z "${!name}" ]; then
+              echo "::error::Add the repository secret $name (Settings → Secrets and variables → Actions)."
+              missing=1
+            fi
+          done
+          exit $missing
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Get the Preview settings from Vercel
+        run: npx --yes "$VERCEL_CLI" pull --yes --environment=preview --git-branch=develop --token="$VERCEL_TOKEN"
+      - name: Build
+        run: npx --yes "$VERCEL_CLI" build --token="$VERCEL_TOKEN"
+      - name: Deploy
+        id: deploy
+        run: |
+          url=$(npx --yes "$VERCEL_CLI" deploy --prebuilt --token="$VERCEL_TOKEN")
+          echo "url=$url" >> "$GITHUB_OUTPUT"
+          echo "Development version: $url" >> "$GITHUB_STEP_SUMMARY"

@@ -1,9 +1,9 @@
-import { createClient } from '@/utils/supabase/server'
+import { requireAdmin } from '@/lib/admin/auth'
 import Link from 'next/link'
 import { Plus, Edit3, Trash2, Calendar, FileText, Globe, Clock } from 'lucide-react'
 
 export default async function AdminBlogsPage() {
-  const supabase = await createClient()
+  const { adminPath, supabase } = await requireAdmin()
   
   const { data: blogs } = await supabase
     .from('blogs')
@@ -19,7 +19,7 @@ export default async function AdminBlogsPage() {
           <p className="text-zinc-500 mt-1 text-sm">Create, update, and manage all your articles.</p>
         </div>
         <Link
-          href="/admin/blogs/new"
+          href={`${adminPath}/blogs/new`}
           className="flex items-center space-x-2 px-6 py-3 bg-[#ea580c] hover:bg-[#c2410c] text-white font-semibold rounded-2xl transition-all duration-300 shadow-lg shadow-orange-500/20 hover:shadow-orange-500/40 hover:-translate-y-0.5"
         >
           <Plus size={18} />
@@ -95,7 +95,7 @@ export default async function AdminBlogsPage() {
                     <td className="px-6 py-4.5 text-right">
                       <div className="flex justify-end items-center gap-1.5">
                         <Link
-                          href={`/admin/blogs/${blog.id}`}
+                          href={`${adminPath}/blogs/${blog.id}`}
                           className="p-2 text-zinc-500 hover:text-black hover:bg-zinc-100 rounded-lg transition-all"
                           title="Edit article"
                         >

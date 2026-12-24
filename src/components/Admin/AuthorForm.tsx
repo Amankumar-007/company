@@ -1,8 +1,8 @@
 'use client'
 
-import { useState, useRef } from 'react'
+import { useState } from 'react'
 import { useRouter } from 'next/navigation'
-import { createClient } from '@/utils/supabase/client'
+import { saveAuthor } from '@/lib/admin/actions'
 import { 
   ImagePlus, 
   X, 
@@ -18,15 +18,13 @@ import Image from 'next/image'
 import { motion, AnimatePresence } from 'framer-motion'
 
 interface AuthorFormProps {
+  adminPath: string
   initialData?: any
   authorId?: string
 }
 
-export default function AuthorForm({ initialData, authorId }: AuthorFormProps) {
+export default function AuthorForm({ adminPath, initialData, authorId }: AuthorFormProps) {
   const router = useRouter()
-  // Memoize supabase client so it's created only once (prevents auth listener leak on every render)
-  const supabaseRef = useRef(createClient())
-  const supabase = supabaseRef.current
   
   const [loading, setLoading] = useState(false)
   const [fullName, setFullName] = useState(initialData?.full_name || '')
@@ -102,34 +100,20 @@ export default function AuthorForm({ initialData, authorId }: AuthorFormProps) {
       email,
       profile_image: profileImage,
       social_links: socialLinksObj,
-      updated_at: new Date().toISOString(),
     }
 
-    let error;
-
-    if (authorId) {
-      const { error: updateError } = await supabase
-        .from('authors')
-        .update(payload)
-        .eq('id', authorId)
-      error = updateError
-    } else {
-      const { error: insertError } = await supabase
-        .from('authors')
-        .insert([{ ...payload, created_at: new Date().toISOString() }])
-      error = insertError
-    }
+    const { error } = await saveAuthor(authorId ?? null, payload)
 
     setLoading(false)
 
     if (error) {
-      setNotification({ type: 'error', message: `Error saving author: ${error.message}` })
+      setNotification({ type: 'error', message: `Error saving author: ${error}` })
       window.scrollTo({ top: 0, behavior: 'smooth' })
     } else {
       setNotification({ type: 'success', message: 'Author saved successfully!' })
       window.scrollTo({ top: 0, behavior: 'smooth' })
       setTimeout(() => {
-        router.push('/admin/authors')
+        router.push(`${adminPath}/authors`)
         router.refresh()
       }, 1200)
     }

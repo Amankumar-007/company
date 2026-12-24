@@ -23,6 +23,7 @@ export async function generateMetadata(
     .from('blogs')
     .select('*')
     .eq('slug', slug)
+    .eq('status', 'published')
     .single()
 
   if (!blog) {
@@ -160,7 +161,7 @@ export default async function BlogPostPage({ params }: Props) {
     <>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(articleSchema) }}
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(articleSchema).replace(/</g, '\\u003c') }}
       />
       <main className="min-h-screen pt-20 pb-16 md:pt-28 md:pb-24 bg-[#f2f1ec] text-black">
       {/* Floating Back Navigation - Full width container */}

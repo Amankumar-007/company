@@ -10,6 +10,7 @@ import Magnetic from '../../common/Magnetic';
 import styles from './style.module.scss';
 import MobileMenu from './MobileMenu';
 import { solutionsData } from '@/data/solutions';
+import { useIsAdmin } from '@/lib/admin/useIsAdmin';
 
 const navItems = [
   { title: 'Services', href: '/services' },
@@ -28,7 +29,7 @@ export default function Header() {
   const pathname = usePathname();
 
   // Derived values — safe before effects
-  const isAdmin = pathname?.startsWith('/admin');
+  const isAdmin = useIsAdmin();
   const isHome = pathname === '/';
   const isLocationPage = pathname && (
     pathname.startsWith('/web-development-company-') ||

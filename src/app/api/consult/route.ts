@@ -31,7 +31,7 @@ export async function POST(request: Request) {
   }
 
   // Saved to the same `contacts` table as the contact form so it shows up in
-  // /admin/submissions even if the notification email fails.
+  // the admin panel's Submissions even if the notification email fails.
   const [saved, emailed] = await Promise.all([
     saveLead({
       name,

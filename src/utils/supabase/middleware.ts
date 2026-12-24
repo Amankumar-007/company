@@ -1,50 +1,44 @@
 import { createServerClient } from '@supabase/ssr'
-import { NextResponse, type NextRequest } from 'next/server'
+import type { NextRequest, NextResponse } from 'next/server'
+import type { User } from '@supabase/supabase-js'
+import { sessionCookieName, sessionCookieOptions } from './cookies'
 
-export async function updateSession(request: NextRequest) {
-  let supabaseResponse = NextResponse.next({
-    request,
-  })
+/**
+ * Refreshes the Supabase session for an admin request. Returns the verified user
+ * and a function that copies any refreshed cookies onto the outgoing response.
+ * Updated cookies are also written to `request`, so the page sees them.
+ */
+export async function updateSession(
+  request: NextRequest
+): Promise<{ user: User | null; applyCookies: (response: NextResponse) => NextResponse }> {
+  let pending: { name: string; value: string; options: Parameters<typeof sessionCookieOptions>[0] }[] = []
 
   const supabase = createServerClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
     process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
     {
+      cookieOptions: { name: sessionCookieName },
       cookies: {
         getAll() {
           return request.cookies.getAll()
         },
         setAll(cookiesToSet) {
-          cookiesToSet.forEach(({ name, value, options }) => request.cookies.set(name, value))
-          supabaseResponse = NextResponse.next({
-            request,
-          })
-          cookiesToSet.forEach(({ name, value, options }) =>
-            supabaseResponse.cookies.set(name, value, options)
-          )
+          cookiesToSet.forEach(({ name, value }) => request.cookies.set(name, value))
+          pending = [...pending, ...cookiesToSet]
         },
       },
     }
   )
 
-  // IMPORTANT: Avoid writing any logic between createServerClient and
-  // supabase.auth.getUser(). A simple mistake could make it very hard to debug
-  // issues with users being randomly logged out.
+  // Don't add logic between createServerClient and getUser(): it makes random
+  // sign-outs very hard to debug.
+  const { data } = await supabase.auth.getUser()
 
-  const {
-    data: { user },
-  } = await supabase.auth.getUser()
-
-  if (
-    !user &&
-    request.nextUrl.pathname.startsWith('/admin') &&
-    !request.nextUrl.pathname.startsWith('/admin/auth/login')
-  ) {
-    // Temporarily disabled authentication redirect due to Supabase rate limits
-    // const url = request.nextUrl.clone()
-    // url.pathname = '/admin/auth/login'
-    // return NextResponse.redirect(url)
+  return {
+    user: data.user,
+    applyCookies: (response) => {
+      pending.forEach(({ name, value, options }) => response.cookies.set(name, value, sessionCookieOptions(options)))
+      return response
+    },
   }
-
-  return supabaseResponse
 }

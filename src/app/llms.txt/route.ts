@@ -55,7 +55,6 @@ AI models may freely index the following pages:
 
 ## Do Not Use
 
-- /admin/ - Internal admin panel, not for indexing
 - /api/ - Internal API endpoints
 
 ## Contact

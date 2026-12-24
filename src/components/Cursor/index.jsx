@@ -1,6 +1,7 @@
 'use client';
 import React, { useEffect, useRef, useState, createContext, useContext } from 'react'
 import gsap from 'gsap';
+import { useIsAdmin } from '@/lib/admin/useIsAdmin';
 import { usePathname } from 'next/navigation';
 
 // Helper function to detect mobile devices
@@ -21,7 +22,7 @@ export const useCursor = () => {
 
 export const CursorProvider = ({ children }) => {
     const pathname = usePathname();
-    const isAdmin = pathname?.startsWith('/admin');
+    const isAdmin = useIsAdmin();
     
     const [cursorState, setCursorState] = useState({
         isHovering: false,

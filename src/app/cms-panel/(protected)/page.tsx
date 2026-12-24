@@ -1,9 +1,9 @@
-import { createClient } from '@/utils/supabase/server'
+import { requireAdmin } from '@/lib/admin/auth'
 import { FileText, MessageSquare, ArrowRight, Plus, ExternalLink, Calendar, Mail, FileCheck } from 'lucide-react'
 import Link from 'next/link'
 
 export default async function AdminDashboard() {
-  const supabase = await createClient()
+  const { adminPath, supabase } = await requireAdmin()
 
   // Fetch counts and recent data
   const [
@@ -23,11 +23,11 @@ export default async function AdminDashboard() {
           <p className="text-zinc-500 mt-1 text-sm">Welcome back! Manage content, read inquiries, and monitor statistics.</p>
         </div>
         <div className="flex flex-wrap gap-3">
-          <Link href="/admin/blogs/new" className="flex items-center gap-2 bg-[#ea580c] hover:bg-[#c2410c] text-white px-5 py-2.5 rounded-xl font-semibold transition-all duration-300 shadow-sm hover:shadow-md">
+          <Link href={`${adminPath}/blogs/new`} className="flex items-center gap-2 bg-[#ea580c] hover:bg-[#c2410c] text-white px-5 py-2.5 rounded-xl font-semibold transition-all duration-300 shadow-sm hover:shadow-md">
             <Plus size={18} />
             Write Blog
           </Link>
-          <a href="/" target="_blank" className="flex items-center gap-2 bg-white hover:bg-zinc-50 text-zinc-700 border border-zinc-200 px-5 py-2.5 rounded-xl font-medium transition-colors shadow-sm">
+          <a href="/" target="_blank" rel="noreferrer" className="flex items-center gap-2 bg-white hover:bg-zinc-50 text-zinc-700 border border-zinc-200 px-5 py-2.5 rounded-xl font-medium transition-colors shadow-sm">
             <ExternalLink size={18} />
             View Site
           </a>
@@ -84,7 +84,7 @@ export default async function AdminDashboard() {
                 <h3 className="font-bold font-space-grotesk text-zinc-900 text-lg">Recent Inquiries</h3>
                 <p className="text-xs text-zinc-500 mt-0.5">Latest contact submissions from visitors</p>
               </div>
-              <Link href="/admin/submissions" className="text-xs text-zinc-800 hover:text-black font-semibold flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-zinc-200 hover:border-black bg-white transition-all">
+              <Link href={`${adminPath}/submissions`} className="text-xs text-zinc-800 hover:text-black font-semibold flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-zinc-200 hover:border-black bg-white transition-all">
                 View All <ArrowRight size={14} />
               </Link>
             </div>
@@ -127,7 +127,7 @@ export default async function AdminDashboard() {
                 <h3 className="font-bold font-space-grotesk text-zinc-900 text-lg">Recent Articles</h3>
                 <p className="text-xs text-zinc-500 mt-0.5">Recently written articles and posts</p>
               </div>
-              <Link href="/admin/blogs" className="text-xs text-zinc-800 hover:text-black font-semibold flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-zinc-200 hover:border-black bg-white transition-all">
+              <Link href={`${adminPath}/blogs`} className="text-xs text-zinc-800 hover:text-black font-semibold flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-zinc-200 hover:border-black bg-white transition-all">
                 Manage <ArrowRight size={14} />
               </Link>
             </div>
@@ -152,7 +152,7 @@ export default async function AdminDashboard() {
                         </span>
                       </div>
                     </div>
-                    <Link href={`/admin/blogs/${blog.id}`} className="text-zinc-400 hover:text-black p-2 hover:bg-zinc-100 rounded-lg transition-colors shrink-0">
+                    <Link href={`${adminPath}/blogs/${blog.id}`} className="text-zinc-400 hover:text-black p-2 hover:bg-zinc-100 rounded-lg transition-colors shrink-0">
                       <ArrowRight size={16} />
                     </Link>
                   </div>
