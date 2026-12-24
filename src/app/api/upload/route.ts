@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createHash } from 'crypto'
+import { getAdminUser } from '@/lib/admin/auth'
 import { rateLimited } from '@/lib/leads'
 
 const CLOUD_NAME = process.env.CLOUDINARY_CLOUD_NAME!
@@ -19,6 +20,10 @@ const DOCUMENT_TYPES: Record<string, string> = {
   'application/zip': 'zip',
   'application/x-zip-compressed': 'zip',
 }
+// Visitors may only upload to the first folder; the others are for signed-in admins.
+const PUBLIC_FOLDER = 'uploads'
+const ADMIN_FOLDERS = ['blog-covers', 'author-profiles']
+
 const DOCUMENT_EXTENSIONS = ['pdf', 'doc', 'docx', 'txt', 'zip']
 
 /** 'image' | 'raw' for a supported file, or null. Falls back to the extension when the browser sends no/generic MIME type (common for .zip/.docx on Windows). */
@@ -52,10 +57,8 @@ export async function POST(request: NextRequest) {
         !API_KEY && 'CLOUDINARY_API_KEY',
         !API_SECRET && 'CLOUDINARY_API_SECRET',
       ].filter(Boolean).join(', ')
-      return NextResponse.json(
-        { message: `Server config error: missing env vars (${missing})` },
-        { status: 500 }
-      )
+      console.error(`[upload] Missing env vars: ${missing}`)
+      return NextResponse.json({ message: 'Uploads are not available right now.' }, { status: 500 })
     }
 
     // Public endpoint that stores files in our Cloudinary account — cap per-visitor volume
@@ -64,10 +67,13 @@ export async function POST(request: NextRequest) {
     }
 
     const formData = await request.formData()
-    const file = formData.get('file') as File
-    const folder = (formData.get('folder') as string) || 'uploads'
+    const file = formData.get('file')
+    const folder = (formData.get('folder') as string) || PUBLIC_FOLDER
 
-    if (!file) {
+    if (folder !== PUBLIC_FOLDER && !(ADMIN_FOLDERS.includes(folder) && (await getAdminUser()))) {
+      return NextResponse.json({ message: 'Uploads to this folder are not allowed.' }, { status: 403 })
+    }
+    if (!(file instanceof File)) {
       return NextResponse.json({ message: 'No file provided' }, { status: 400 })
     }
     if (file.size > MAX_FILE_SIZE) {
@@ -109,7 +115,7 @@ export async function POST(request: NextRequest) {
     if (!res.ok) {
       const msg = result?.error?.message || `Cloudinary error (HTTP ${res.status})`
       console.error('[upload] Cloudinary rejected:', msg)
-      return NextResponse.json({ message: msg }, { status: 500 })
+      return NextResponse.json({ message: 'Upload failed. Please try again.' }, { status: 500 })
     }
 
     console.log(`[upload] ✓ Done: ${result.secure_url}`)
@@ -131,6 +137,6 @@ export async function POST(request: NextRequest) {
   } catch (err) {
     const message = err instanceof Error ? err.message : 'Unknown error'
     console.error('[upload] Unhandled error:', message)
-    return NextResponse.json({ message }, { status: 500 })
+    return NextResponse.json({ message: 'Upload failed. Please try again.' }, { status: 500 })
   }
 }

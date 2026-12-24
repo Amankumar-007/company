@@ -11,12 +11,11 @@ export default function robots(): MetadataRoute.Robots {
                 // made every page look broken to non-Google crawlers.
                 userAgent: '*',
                 allow: '/',
-                disallow: ['/api/', '/admin/'],
+                disallow: ['/api/'],
             },
             {
                 userAgent: 'Googlebot',
                 allow: '/',
-                disallow: ['/admin/'],
             },
             {
                 userAgent: 'GPTBot',

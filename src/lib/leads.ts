@@ -2,12 +2,13 @@
 // /api/subscribe).
 //
 // Delivery is deliberately two-channel: every lead is saved to the Supabase
-// `contacts` table (shown in /admin/submissions) AND emailed to the owner. A
+// `contacts` table (shown under Submissions in the admin panel) AND emailed to the owner. A
 // lead is only reported as failed if BOTH channels fail, so a broken Gmail app
 // password can no longer silently lose enquiries.
 
 import nodemailer from 'nodemailer';
 import type { Transporter } from 'nodemailer';
+import { hitLimit, ipFromHeaders } from '@/lib/rate-limit';
 import { createClient } from '@/utils/supabase/server';
 
 // Gmail account used to send the notifications: EMAIL_USER + EMAIL_PASSWORD
@@ -42,22 +43,8 @@ export const safeUrl = (v: unknown): string => {
 };
 
 // ── Abuse protection ─────────────────────────────────────────────────────────
-// Best-effort only: the counter lives in this server instance's memory, so it
-// stops floods from a single client but isn't a global limit.
-const hits = new Map<string, number[]>();
-
-export function getClientIp(request: Request): string {
-  return request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || 'unknown';
-}
-
 export function rateLimited(request: Request, bucket: string, max = 5, windowMs = 10 * 60 * 1000): boolean {
-  const key = `${bucket}:${getClientIp(request)}`;
-  const now = Date.now();
-  const recent = (hits.get(key) ?? []).filter((t) => now - t < windowMs);
-  recent.push(now);
-  hits.set(key, recent);
-  if (hits.size > 5000) for (const [k, v] of hits) if (!v.some((t) => now - t < windowMs)) hits.delete(k);
-  return recent.length > max;
+  return hitLimit(`${bucket}:${ipFromHeaders(request.headers)}`, max, windowMs);
 }
 
 // ── Email ────────────────────────────────────────────────────────────────────

@@ -1,9 +1,10 @@
 'use client'
 
-import { useState, useEffect, useRef, useCallback } from 'react'
+import { useState, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 import dynamic from 'next/dynamic'
-import { createClient } from '@/utils/supabase/client'
+import { saveBlog } from '@/lib/admin/actions'
+import type { AuthorOption } from '@/lib/admin/blog-options'
 import { 
   ImagePlus, 
   X, 
@@ -31,6 +32,9 @@ import { motion, AnimatePresence } from 'framer-motion'
 const TiptapEditor = dynamic(() => import('./TiptapEditor'), { ssr: false })
 
 interface BlogFormProps {
+  adminPath: string
+  authors: AuthorOption[]
+  existingCategories: string[]
   initialData?: any
   blogId?: string
 }
@@ -50,10 +54,8 @@ function countWordsFromHTML(html: string): number {
   return text.split(/\s+/).filter(Boolean).length
 }
 
-export default function BlogForm({ initialData, blogId }: BlogFormProps) {
+export default function BlogForm({ adminPath, authors, existingCategories, initialData, blogId }: BlogFormProps) {
   const router = useRouter()
-  const supabaseRef = useRef(createClient())
-  const supabase = supabaseRef.current
   
   const [loading, setLoading] = useState(false)
   const [title, setTitle] = useState(initialData?.title || '')
@@ -63,7 +65,6 @@ export default function BlogForm({ initialData, blogId }: BlogFormProps) {
   const [content, setContent] = useState(initialData?.content || '')
   const [description, setDescription] = useState(initialData?.description || '')
   const [authorId, setAuthorId] = useState(initialData?.author_id || '')
-  const [authors, setAuthors] = useState<any[]>([])
   const [metaTitle, setMetaTitle] = useState(initialData?.meta_title || '')
   const [metaDescription, setMetaDescription] = useState(initialData?.meta_description || '')
   const [status, setStatus] = useState(initialData?.status || 'draft')
@@ -78,7 +79,6 @@ export default function BlogForm({ initialData, blogId }: BlogFormProps) {
   const [tagInput, setTagInput] = useState('')
   const [isFeatured, setIsFeatured] = useState(initialData?.is_featured || false)
   const [category, setCategory] = useState(initialData?.category || '')
-  const [existingCategories, setExistingCategories] = useState<string[]>([])
 
   // Derived: word count & reading time
   const wordCount = countWordsFromHTML(content)
@@ -122,24 +122,6 @@ export default function BlogForm({ initialData, blogId }: BlogFormProps) {
     }
   }, [title, autoSlug])
 
-  const fetchAuthors = useCallback(async () => {
-    const { data } = await supabase.from('authors').select('id, full_name').order('full_name')
-    if (data) setAuthors(data)
-  }, [supabase])
-
-  const fetchCategories = useCallback(async () => {
-    const { data } = await supabase.from('blogs').select('category')
-    if (data) {
-      const cats = Array.from(new Set(data.map(d => d.category).filter(Boolean))) as string[]
-      setExistingCategories(cats)
-    }
-  }, [supabase])
-
-  useEffect(() => {
-    fetchAuthors()
-    fetchCategories()
-  }, [fetchAuthors, fetchCategories])
-
   // Tags handling
   const addTag = (tag: string) => {
     const trimmed = tag.trim().toLowerCase().replace(/\s+/g, '-')
@@ -178,37 +160,23 @@ export default function BlogForm({ initialData, blogId }: BlogFormProps) {
       meta_description: metaDescription,
       status,
       scheduled_for: status === 'scheduled' && scheduledFor ? new Date(scheduledFor).toISOString() : null,
-      updated_at: new Date().toISOString(),
       tags: tags.join(','),
       is_featured: isFeatured,
       category: category || null,
     }
 
-    let error;
-
-    if (blogId) {
-      const { error: updateError } = await supabase
-        .from('blogs')
-        .update(payload)
-        .eq('id', blogId)
-      error = updateError
-    } else {
-      const { error: insertError } = await supabase
-        .from('blogs')
-        .insert([{ ...payload, created_at: new Date().toISOString() }])
-      error = insertError
-    }
+    const { error } = await saveBlog(blogId ?? null, payload)
 
     setLoading(false)
 
     if (error) {
-      setNotification({ type: 'error', message: `Error saving blog: ${error.message}` })
+      setNotification({ type: 'error', message: `Error saving blog: ${error}` })
       window.scrollTo({ top: 0, behavior: 'smooth' })
     } else {
       setNotification({ type: 'success', message: 'Blog post saved successfully!' })
       window.scrollTo({ top: 0, behavior: 'smooth' })
       setTimeout(() => {
-        router.push('/admin/blogs')
+        router.push(`${adminPath}/blogs`)
         router.refresh()
       }, 1200)
     }

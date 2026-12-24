@@ -1,10 +1,10 @@
 import AuthorForm from '@/components/Admin/AuthorForm'
-import { createClient } from '@/utils/supabase/server'
+import { requireAdmin } from '@/lib/admin/auth'
 import { notFound } from 'next/navigation'
 
 export default async function EditAuthorPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params
-  const supabase = await createClient()
+  const { adminPath, supabase } = await requireAdmin()
 
   const { data: author } = await supabase
     .from('authors')
@@ -16,5 +16,5 @@ export default async function EditAuthorPage({ params }: { params: Promise<{ id:
     notFound()
   }
 
-  return <AuthorForm initialData={author} authorId={author.id} />
+  return <AuthorForm adminPath={adminPath} initialData={author} authorId={author.id} />
 }

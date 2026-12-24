@@ -9,15 +9,16 @@ npm run dev      # start dev server with Turbopack (http://localhost:3000)
 npm run build    # production build with Turbopack
 npm run start    # run the production build
 npm run lint     # eslint (flat config: next/core-web-vitals + next/typescript)
+npm run test:security  # checks the built admin panel is hidden and locked (see the script's header)
 ```
 
-There is no test runner configured in this project (no test script, no test files). Don't assume Jest/Vitest exist — check with the user before adding one.
+There is no test runner configured in this project; `scripts/check-admin-security.mjs` is a plain Node script that runs against the production build with a fake Supabase. Don't assume Jest/Vitest exist — check with the user before adding one.
 
-Type-checking is **not** enforced by `next build` — `next.config.ts` sets `typescript.ignoreBuildErrors: true` to work around a Turbopack bug on this Next.js canary version (`routes.js` is generated after `validator.ts` tries to import it). Run `npx tsc --noEmit` manually if you need to check types; expect pre-existing errors unrelated to your change (e.g. in `CurveTransition.tsx`, `TiptapEditor.tsx`) — don't try to fix those incidentally.
+Type-checking is **not** enforced by `next build` — `next.config.ts` sets `typescript.ignoreBuildErrors: true` to work around a Turbopack bug seen on a Next.js 16.2 canary (`routes.js` is generated after `validator.ts` tries to import it). Run `npx tsc --noEmit` manually if you need to check types; expect pre-existing errors unrelated to your change (e.g. in `CurveTransition.tsx`, `TiptapEditor.tsx`) — don't try to fix those incidentally.
 
 ## Architecture
 
-Next.js App Router (`src/app`), Next 16 canary + React 19, Tailwind v4, TypeScript with `@/*` → `src/*`. Route groups: `src/app/(routes)/*` holds the public marketing site; `src/app/admin/*` is a separate authenticated CMS section; `src/app/api/*` has three route handlers (`contact`, `consult`, `upload`).
+Next.js App Router (`src/app`), Next 16 + React 19, Tailwind v4, TypeScript with `@/*` → `src/*`. Route groups: `src/app/(routes)/*` holds the public marketing site; `src/app/cms-panel/*` is a separate authenticated CMS section (see Admin panel below); `src/app/api/*` has the route handlers (`contact`, `consult`, `subscribe`, `upload`).
 
 Source layout:
 - `src/app` — routes, layouts, and Next.js metadata files (`sitemap.ts`, `robots.ts`, `manifest.ts`, `opengraph-image.tsx`).
@@ -25,7 +26,7 @@ Source layout:
 - `src/common` — small shared UI primitives (Magnetic, RoundedButton).
 - `src/data` — static content driving most marketing pages (see Programmatic SEO below).
 - `src/lib` — content/schema generation helpers, Cloudinary upload helpers, `cn()` util.
-- `src/utils/supabase` — the three Supabase client factories (see Data layer below).
+- `src/utils/supabase` — the Supabase client factories (see Data layer below).
 
 The codebase mixes `.jsx` and `.tsx` throughout — new files don't need to strictly be TypeScript to match existing convention, but prefer `.tsx` for new work. Note `tsconfig.json` only explicitly type-checks three `.jsx` files by name (`projects/page.jsx`, `services/page.jsx`, `app/page.jsx`) in addition to all `.ts`/`.tsx` — plain `.jsx` files elsewhere aren't type-checked at all.
 
@@ -47,16 +48,27 @@ Other data-driven sections following a simpler single-source pattern: `src/data/
 
 Only blogs (`blogs` table), authors (`authors` table), and contact form submissions (`contacts` table) are backed by Supabase Postgres. Everything else (services, solutions, projects, locations) is static data in `src/data`.
 
-Three separate Supabase client factories exist for different runtimes — use the right one, don't cross-wire them:
-- `src/utils/supabase/client.ts` — browser client, memoized as a module-level singleton (`_client`) specifically to avoid re-registering `onAuthStateChange` listeners on every render, which was previously causing render storms.
-- `src/utils/supabase/server.ts` — server client for Server Components/Route Handlers, wired to Next's `cookies()`.
-- `src/utils/supabase/middleware.ts` — exports `updateSession()` for session refresh. `src/proxy.ts` (Next 16's name for middleware) calls it **only** for `/admin/*` and `/api/*` — keep it scoped; running it on every request added a Supabase auth round-trip to every public page load. The auth redirect-on-`/admin` inside `updateSession` is currently disabled (see the comment there about Supabase rate limits), so don't assume `/admin` is actually gated. The proxy also 308-redirects legacy `/project-detail?id=N` to `/case-studies/{slug}`.
+Two Supabase client factories exist, both server-only — there is deliberately no browser client:
+- `src/utils/supabase/server.ts` — for Server Components, Route Handlers and Server Actions, wired to Next's `cookies()`.
+- `src/utils/supabase/middleware.ts` — `updateSession()` refreshes the session in `src/proxy.ts`, **only** for admin requests; running it on every request added a Supabase auth round-trip to every public page load.
 
-Admin CRUD (`src/app/admin/**`, `src/components/Admin/*`) talks to Supabase directly from Server/Client Components via the client factories above — there's no REST API layer in front of it for blogs/authors.
+The session cookie (`src/utils/supabase/cookies.ts`) is HttpOnly and lasts 8 hours, so client code can't call Supabase as the admin. Database rules (RLS) are managed in Supabase, not here; recommended ones are in `docs/supabase-policies.sql`.
+
+### Admin panel
+
+- The address is the server-only `ADMIN_PATH` environment variable. `src/proxy.ts` rewrites it to `src/app/cms-panel` and answers the ordinary 404 for `/cms-panel` itself. If it's unset or weak, the panel is off.
+- **Never put the address in client code, `next.config.ts` (rewrites there are published in the browser bundle), robots, sitemap or llms.txt.** Pass `adminPath` from a server page as a prop. In root-layout components use `useIsAdmin()`, not `usePathname()`.
+- Every admin page **and** every Server Action must call `requireAdmin()` (`src/lib/admin/auth.ts`). It checks the address, the Supabase session, and that the confirmed email is in `ADMIN_EMAILS`. A Supabase login alone isn't enough, because sign-up may be open.
+- Writes go through Server Actions in `src/lib/admin/actions.ts`, which validate their input. Login attempts are limited per server instance (`src/lib/rate-limit.ts`).
+- `SiteAnalytics` doesn't render on admin pages, so analytics never records the address.
+
+### Deployment
+
+Vercel deploys `master` to production itself. `.github/workflows/development.yml` checks pull requests and `develop`, then deploys `develop` as a Vercel preview (`vercel.json` stops Vercel from also deploying that branch).
 
 ### Uploads & email
 
-- `src/app/api/upload/route.ts` — signed direct-to-Cloudinary upload (server generates the SHA1 signature, client/browser uploads the file). `src/lib/cloudinary-upload.ts` / `cloudinary-client-upload.ts` are helper wrappers around this flow.
+- `src/app/api/upload/route.ts` — signed upload to Cloudinary through the server. Visitors can only use the `uploads` folder; the admin folders need an admin session. `src/lib/cloudinary-upload.ts` / `cloudinary-client-upload.ts` are helper wrappers around this flow.
 - `src/app/api/contact/route.ts` — writes to the `contacts` Supabase table and sends a notification email via Nodemailer (Gmail SMTP, app password in `GMAIL_APP_PASSWORD`).
 
 ### SEO/metadata conventions
@@ -84,4 +96,4 @@ The 186 location pages were flagged by Semrush for ≤10% text-to-HTML; they're 
 
 ### Environment variables
 
-`.env.local` (not committed) defines: `ADMIN_EMAIL`, `ADMIN_PASSWORD`, `CLOUDINARY_CLOUD_NAME`/`CLOUDINARY_API_KEY`/`CLOUDINARY_API_SECRET`, `NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME`/`NEXT_PUBLIC_CLOUDINARY_UPLOAD_PRESET`, `GMAIL_APP_PASSWORD`, `NEXT_PUBLIC_SUPABASE_URL`/`NEXT_PUBLIC_SUPABASE_ANON_KEY`/`NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`.
+`.env.local` (not committed) holds the settings; `.env.example` lists every name with a short explanation. Keep it up to date when adding one.

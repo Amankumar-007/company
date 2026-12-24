@@ -2,7 +2,7 @@
 
 import React, { createContext, useContext, useEffect, useRef } from 'react';
 import Lenis from 'lenis';
-import { usePathname } from 'next/navigation';
+import { useIsAdmin } from '@/lib/admin/useIsAdmin';
 
 const LenisContext = createContext<Lenis | null>(null);
 
@@ -10,8 +10,7 @@ export const useLenis = () => useContext(LenisContext);
 
 export default function SmoothScrollWrapper({ children }: { children: React.ReactNode }) {
   const lenisRef = useRef<Lenis | null>(null);
-  const pathname = usePathname();
-  const isAdmin = pathname?.startsWith('/admin');
+  const isAdmin = useIsAdmin();
 
   useEffect(() => {
     if (isAdmin) return;

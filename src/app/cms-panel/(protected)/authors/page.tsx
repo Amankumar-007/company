@@ -1,10 +1,10 @@
-import { createClient } from '@/utils/supabase/server'
+import { requireAdmin } from '@/lib/admin/auth'
 import Link from 'next/link'
 import { Plus, Edit3, Trash2, Users, Mail, Link as LinkIcon } from 'lucide-react'
 import Image from 'next/image'
 
 export default async function AdminAuthorsPage() {
-  const supabase = await createClient()
+  const { adminPath, supabase } = await requireAdmin()
   
   const { data: authors } = await supabase
     .from('authors')
@@ -20,7 +20,7 @@ export default async function AdminAuthorsPage() {
           <p className="text-zinc-500 mt-1 text-sm">Manage blog authors, their profiles, and social links.</p>
         </div>
         <Link
-          href="/admin/authors/new"
+          href={`${adminPath}/authors/new`}
           className="flex items-center space-x-2 px-6 py-3 bg-[#ea580c] hover:bg-[#c2410c] text-white font-semibold rounded-2xl transition-all duration-300 shadow-lg shadow-orange-500/20 hover:shadow-orange-500/40 hover:-translate-y-0.5"
         >
           <Plus size={18} />
@@ -107,7 +107,7 @@ export default async function AdminAuthorsPage() {
                     <td className="px-6 py-4.5 text-right">
                       <div className="flex justify-end items-center gap-1.5">
                         <Link
-                          href={`/admin/authors/${author.id}`}
+                          href={`${adminPath}/authors/${author.id}`}
                           className="p-2 text-zinc-500 hover:text-black hover:bg-zinc-100 rounded-lg transition-all"
                           title="Edit author"
                         >

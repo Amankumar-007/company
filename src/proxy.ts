@@ -1,5 +1,7 @@
 import { NextResponse, type NextRequest } from 'next/server'
 import { updateSession } from '@/utils/supabase/middleware'
+import { ADMIN_GATE_HEADER, getAdminPath, isAdminUser } from '@/lib/admin/config'
+import { ADMIN_SEGMENT } from '@/lib/admin/segment'
 import { getProjectById } from '@/data/projects'
 import { legacyServiceIds } from '@/data/service-pages'
 
@@ -27,12 +29,58 @@ export async function proxy(request: NextRequest) {
     return NextResponse.redirect(url, 308)
   }
 
-  // Only the admin CMS (and the API routes it calls) needs the Supabase session
-  // refreshed. This used to run on every request, adding a Supabase auth
-  // round-trip to every public page load and crawler hit.
-  return await updateSession(request)
+  return admin(request)
+}
+
+/**
+ * The admin panel lives at a secret address (ADMIN_PATH). Its folder and every
+ * wrong address get the site's ordinary 404, so nothing hints at the real one.
+ */
+async function admin(request: NextRequest) {
+  const { pathname } = request.nextUrl
+  const internal = `/${ADMIN_SEGMENT}`
+
+  if (isUnder(safeDecode(pathname).toLowerCase(), internal)) {
+    // No page matches two unknown segments, so this renders not-found.tsx.
+    return NextResponse.rewrite(new URL('/404/not-found', request.url))
+  }
+
+  const adminPath = getAdminPath()
+  // Public pages stop here: no Supabase round-trip for visitors and crawlers.
+  if (!adminPath || !isUnder(pathname, adminPath)) return NextResponse.next()
+
+  const { user, applyCookies } = await updateSession(request)
+  const subPath = pathname.slice(adminPath.length)
+
+  let response: NextResponse
+  if (!isAdminUser(user) && subPath !== '/login') {
+    response = NextResponse.redirect(new URL(`${adminPath}/login`, request.url))
+  } else {
+    const headers = new Headers(request.headers)
+    headers.set(ADMIN_GATE_HEADER, adminPath)
+    const url = request.nextUrl.clone()
+    url.pathname = internal + subPath
+    response = NextResponse.rewrite(url, { request: { headers } })
+  }
+
+  response.headers.set('X-Robots-Tag', 'noindex, nofollow')
+  response.headers.set('Cache-Control', 'private, no-store')
+  return applyCookies(response)
+}
+
+const isUnder = (path: string, base: string) => path === base || path.startsWith(`${base}/`)
+
+function safeDecode(path: string): string {
+  try {
+    return decodeURIComponent(path)
+  } catch {
+    return path
+  }
 }
 
 export const config = {
-  matcher: ['/admin/:path*', '/api/:path*', '/project-detail', '/service-detail'],
+  // The admin address is only known at runtime, so this can't list it. Skip what
+  // can never be an admin page: API routes, Next's assets and files with an
+  // extension (images, fonts, robots.txt…).
+  matcher: ['/((?!api/|_next/|_vercel/|.*\\.[a-zA-Z0-9]+$).*)'],
 }

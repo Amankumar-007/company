@@ -19,6 +19,11 @@ const nextConfig: NextConfig = {
   // Remove X-Powered-By header (security + cleanliness)
   poweredByHeader: false,
 
+  // Blog posts are saved through a Server Action; the default limit is 1MB
+  experimental: {
+    serverActions: { bodySizeLimit: '4mb' },
+  },
+
   // Image optimization config
   images: {
     formats: ['image/avif', 'image/webp'],
@@ -96,13 +101,6 @@ const nextConfig: NextConfig = {
 
     const headersList: any[] = [
       {
-        // Block search engines from indexing any admin route
-        source: '/admin/:path*',
-        headers: [
-          { key: 'X-Robots-Tag', value: 'noindex, nofollow' },
-        ],
-      },
-      {
         source: '/(.*)',
         headers: [
           // Security
@@ -138,11 +136,6 @@ const nextConfig: NextConfig = {
 
     if (isProd) {
       // Add caching headers for production only
-      headersList[0].headers.push({
-        key: 'Cache-Control',
-        value: 'public, max-age=0, must-revalidate',
-      });
-
       headersList.push(
         {
           // Cache static assets aggressively

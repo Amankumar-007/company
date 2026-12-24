@@ -1,53 +1,42 @@
 'use client'
 
 import Link from 'next/link'
-import { usePathname } from 'next/navigation'
+import { useSelectedLayoutSegment } from 'next/navigation'
 import { LayoutDashboard, FileText, MessageSquare, LogOut, ArrowLeft, Users } from 'lucide-react'
-import { createClient } from '@/utils/supabase/client'
-import { useRouter } from 'next/navigation'
-import { useRef } from 'react'
 import Image from 'next/image'
+import { signOut } from '@/lib/admin/actions'
 
-export default function AdminLayout({ children }: { children: React.ReactNode }) {
-  const pathname = usePathname()
-  const router = useRouter()
-  // Memoize supabase client to prevent new auth listeners being registered on every render
-  const supabaseRef = useRef(createClient())
-  const supabase = supabaseRef.current
-
-  if (pathname === '/admin/auth/login') {
-    return <div className="min-h-screen bg-[#f2f1ec] flex items-center justify-center">{children}</div>
-  }
-
-  const handleLogout = async () => {
-    await supabase.auth.signOut()
-    router.push('/admin/auth/login')
-  }
+// `adminPath` comes from the server on each request so the address never ends up
+// in a public JavaScript file.
+export default function AdminShell({ adminPath, children }: { adminPath: string; children: React.ReactNode }) {
+  // The browser's URL and the page's real folder differ (see src/proxy.ts), so
+  // use the route segment rather than usePathname().
+  const section = useSelectedLayoutSegment()
 
   const menuItems = [
     {
       name: 'Overview',
-      href: '/admin',
+      href: adminPath,
       icon: LayoutDashboard,
-      active: pathname === '/admin'
+      active: section === null
     },
     {
       name: 'Blogs',
-      href: '/admin/blogs',
+      href: `${adminPath}/blogs`,
       icon: FileText,
-      active: pathname?.startsWith('/admin/blogs')
+      active: section === 'blogs'
     },
     {
       name: 'Authors',
-      href: '/admin/authors',
+      href: `${adminPath}/authors`,
       icon: Users,
-      active: pathname?.startsWith('/admin/authors')
+      active: section === 'authors'
     },
     {
       name: 'Submissions',
-      href: '/admin/submissions',
+      href: `${adminPath}/submissions`,
       icon: MessageSquare,
-      active: pathname?.startsWith('/admin/submissions')
+      active: section === 'submissions'
     }
   ]
 
@@ -58,7 +47,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
         <div>
           {/* Sidebar Header */}
           <div className="p-8 pb-6">
-            <Link href="/admin" className="flex items-center gap-3">
+            <Link href={adminPath} className="flex items-center gap-3">
               <Image src="/brandlogo.png" alt="flowW Logo" width={40} height={40} className="rounded-lg object-contain" />
               <span className="font-space-grotesk text-2xl font-bold tracking-tight text-neutral-900">
                 flow<span className="text-[#ea580c]">W</span> <span className="font-medium text-neutral-400 text-lg">admin</span>
@@ -91,20 +80,25 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
 
         {/* Sidebar Footer */}
         <div className="p-5 space-y-2">
-          <Link
+          {/* Full page load with no referrer, so analytics on the public site never sees this address */}
+          {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
+          <a
             href="/"
+            rel="noreferrer"
             className="flex w-full items-center space-x-3.5 px-4 py-3.5 text-neutral-500 hover:text-neutral-900 hover:bg-neutral-50 rounded-2xl transition-all duration-300 text-sm font-medium group"
           >
             <ArrowLeft size={20} className="text-neutral-400 group-hover:text-neutral-900 transition-colors" />
             <span>Go to Live Site</span>
-          </Link>
-          <button
-            onClick={handleLogout}
-            className="flex w-full items-center space-x-3.5 px-4 py-3.5 text-red-500 hover:bg-red-50 hover:text-red-600 rounded-2xl transition-all duration-300 text-sm font-medium group"
-          >
-            <LogOut size={20} className="text-red-400 group-hover:text-red-500 transition-colors" />
-            <span>Logout Account</span>
-          </button>
+          </a>
+          <form action={signOut}>
+            <button
+              type="submit"
+              className="flex w-full items-center space-x-3.5 px-4 py-3.5 text-red-500 hover:bg-red-50 hover:text-red-600 rounded-2xl transition-all duration-300 text-sm font-medium group"
+            >
+              <LogOut size={20} className="text-red-400 group-hover:text-red-500 transition-colors" />
+              <span>Logout Account</span>
+            </button>
+          </form>
         </div>
       </div>
 

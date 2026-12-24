@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from 'react';
-import { usePathname } from 'next/navigation';
+import { useIsAdmin } from '@/lib/admin/useIsAdmin';
 import Link from 'next/link';
 import './footer.css';
 
@@ -9,9 +9,9 @@ export default function Footer() {
   const [email, setEmail] = useState('');
   const [trap, setTrap] = useState(''); // honeypot — real visitors never see or fill it
   const [status, setStatus] = useState('idle'); // idle | sending | done | error
-  const pathname = usePathname();
+  const isAdmin = useIsAdmin();
 
-  if (pathname?.startsWith('/admin')) return null;
+  if (isAdmin) return null;
 
   const handleSubmit = async (e) => {
     e.preventDefault();
