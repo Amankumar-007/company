@@ -35,12 +35,26 @@ interface BlogFormProps {
   adminPath: string
   authors: AuthorOption[]
   existingCategories: string[]
-  initialData?: any
+  initialData?: {
+    title?: string
+    slug?: string
+    cover_image?: string
+    content?: string
+    description?: string
+    author_id?: string
+    meta_title?: string
+    meta_description?: string
+    status?: string
+    scheduled_for?: string | null
+    tags?: unknown
+    is_featured?: boolean
+    category?: string | null
+  }
   blogId?: string
 }
 
 // Parse tags from initialData (stored as comma-separated string or array)
-function parseTags(raw: any): string[] {
+function parseTags(raw: unknown): string[] {
   if (!raw) return []
   if (Array.isArray(raw)) return raw
   if (typeof raw === 'string') return raw.split(',').map((t: string) => t.trim()).filter(Boolean)
@@ -96,15 +110,15 @@ export default function BlogForm({ adminPath, authors, existingCategories, initi
 
       const res = await fetch('/api/upload', { method: 'POST', body: formData })
 
-      let json: any = {}
+      let json: { message?: string; file?: { url?: string } } = {}
       try { json = await res.json() } catch {}
 
       if (!res.ok) throw new Error(json.message || 'Upload failed')
       if (!json.file?.url) throw new Error('No URL in upload response')
 
       setCoverImage(json.file.url)
-    } catch (err: any) {
-      setNotification({ type: 'error', message: err.message || 'Image upload failed' })
+    } catch (err) {
+      setNotification({ type: 'error', message: err instanceof Error ? err.message : 'Image upload failed' })
     } finally {
       setUploadingImage(false)
     }

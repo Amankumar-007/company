@@ -49,7 +49,7 @@ export default function IndustriesPage() {
   const industries = getAllIndustries();
 
   return (
-    <main className="min-h-screen bg-white py-16 px-6">
+    <main className="min-h-screen bg-white pt-24 md:pt-16 pb-16 px-6">
       <div className="max-w-6xl mx-auto">
         <div className="mb-16 max-w-2xl">
           <h1 className="text-5xl font-bold mb-6">Industries We Build For</h1>

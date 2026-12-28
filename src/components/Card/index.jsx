@@ -114,7 +114,7 @@ const Card = ({
               style={{ scale: imageScale, willChange: 'transform' }}
             >
               {/* Desktop Showcase - Edge-to-Edge Clean Presentation */}
-              <div className="relative w-full h-full overflow-hidden bg-neutral-950 rounded-2xl">
+              <div className="relative w-full h-full overflow-hidden bg-neutral-950">
                 <Image
                   fill
                   src={desktopImageSrc}

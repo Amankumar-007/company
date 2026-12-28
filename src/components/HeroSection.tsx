@@ -52,7 +52,7 @@ export default function HeroSection() {
             href="/projects"
             className="hero-fade [animation-delay:0.7s] group relative pb-1 text-white font-medium transition-all duration-300"
           >
-            <span className="group-hover:text-gray-300 transition-colors duration-300 uppercase tracking-widest text-xs sm:text-sm">
+            <span className="group-hover:text-gray-300 transition-colors duration-300 uppercase tracking-widest text-xs sm:text-sm max-sm:font-bold max-sm:[text-shadow:0_1px_3px_rgb(15_60_120/0.9)]">
               View Our Work
             </span>
             {/* Animated white accent underline */}

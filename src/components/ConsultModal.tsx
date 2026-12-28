@@ -89,6 +89,8 @@ function MinimalField({
         />
         <input
           type={type}
+          aria-label={label}
+          aria-invalid={!!error}
           placeholder={placeholder}
           value={value}
           onChange={e => onChange(e.target.value)}
@@ -148,7 +150,7 @@ export default function ConsultModal() {
     const e: typeof errors = {};
     if (!name.trim()) e.name = 'Required';
     if (!phone.trim()) e.phone = 'Required';
-    else if (!/^[+\d\s\-()\d]{7,15}$/.test(phone.trim())) e.phone = 'Invalid phone';
+    else if (!/^[+\d\s\-()]{7,20}$/.test(phone.trim())) e.phone = 'Invalid phone';
     if (!email.trim()) e.email = 'Required';
     else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) e.email = 'Invalid email';
     return e;
@@ -203,6 +205,9 @@ export default function ConsultModal() {
             className="fixed inset-0 z-[9999] flex items-center justify-center p-4 sm:p-6 pointer-events-none"
           >
             <div
+              role="dialog"
+              aria-modal="true"
+              aria-label="Free consultation"
               className="relative w-full max-w-[420px] bg-white rounded-2xl shadow-[0_24px_60px_-12px_rgba(0,0,0,0.18)] border border-zinc-200 overflow-hidden pointer-events-auto"
               onClick={e => e.stopPropagation()}
             >

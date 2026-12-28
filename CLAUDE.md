@@ -66,6 +66,10 @@ The session cookie (`src/utils/supabase/cookies.ts`) is HttpOnly and lasts 8 hou
 
 Vercel deploys `master` to production itself. `.github/workflows/development.yml` checks pull requests and `develop`, then deploys `develop` as a Vercel preview (`vercel.json` stops Vercel from also deploying that branch).
 
+### Blog content
+
+Blog HTML from the database goes through `sanitizeBlogHtml()` (`src/lib/sanitize-blog.ts`) before it is rendered. When a new editor extension outputs another tag, attribute or style, allow it there or it will disappear from the public page.
+
 ### Uploads & email
 
 - `src/app/api/upload/route.ts` — signed upload to Cloudinary through the server. Visitors can only use the `uploads` folder; the admin folders need an admin session. `src/lib/cloudinary-upload.ts` / `cloudinary-client-upload.ts` are helper wrappers around this flow.

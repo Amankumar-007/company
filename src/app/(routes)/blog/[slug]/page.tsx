@@ -7,6 +7,7 @@ import BlogContentRenderer from './MarkdownPreviewClient'
 import { ArrowLeft, Calendar, Clock, Share2, Twitter, Linkedin, Link as LinkIcon, MessageSquare } from 'lucide-react'
 import ShareButtons from './ShareButtons'
 import { getRelativeTime } from '@/lib/utils'
+import { sanitizeBlogHtml } from '@/lib/sanitize-blog'
 
 
 type Props = {
@@ -60,7 +61,7 @@ function extractHeadingsAndAddIds(content: string) {
   let parsedContent = content;
 
   if (content.trim().startsWith('<')) {
-    parsedContent = content.replace(/<(h[2-3])([^>]*)>(.*?)<\/\1>/gi, (match, tag, attrs, text) => {
+    parsedContent = sanitizeBlogHtml(content).replace(/<(h[2-3])([^>]*)>(.*?)<\/\1>/gi, (match, tag, attrs, text) => {
       const pureText = text.replace(/<[^>]*>?/gm, '').trim();
       const id = pureText.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)+/g, '');
       headings.push({ id, text: pureText, level: parseInt(tag.charAt(1)) });

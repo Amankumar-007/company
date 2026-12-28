@@ -12,7 +12,7 @@ export default function ProjectDetailsClient({ project }) {
   return (
     <main className="min-h-screen bg-white">
       {/* Minimal Hero Section */}
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 pt-10 pb-6 sm:pt-14 sm:pb-8">
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 pt-24 pb-6 md:pt-14 sm:pb-8">
         <div className="text-center space-y-5 sm:space-y-7">
           {/* Status Badge */}
           <motion.div

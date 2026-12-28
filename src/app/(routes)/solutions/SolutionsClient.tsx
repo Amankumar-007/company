@@ -183,7 +183,7 @@ export default function SolutionsClient() {
         </h2>
 
         <p className="text-gray-500 max-w-2xl text-base md:text-lg leading-relaxed">
-          We don't sell off-the-shelf templates. Every solution is architected from the ground up to match your operational needs, market compliance, and scaling roadmap.
+          We don&apos;t sell off-the-shelf templates. Every solution is architected from the ground up to match your operational needs, market compliance, and scaling roadmap.
         </p>
       </section>
 
@@ -391,7 +391,7 @@ export default function SolutionsClient() {
             <div className="max-w-xl">
               <span className="inline-flex items-center gap-2 bg-white/10 border border-white/10 rounded-full px-4 py-1.5 text-xs text-[#C3F53C] font-bold uppercase tracking-widest mb-6">
                 <Rocket className="w-3.5 h-3.5" />
-                Let's Build
+                Let&apos;s Build
               </span>
 
               <h2

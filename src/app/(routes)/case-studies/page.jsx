@@ -51,7 +51,7 @@ export default function CaseStudiesPage() {
   const projects = getAllProjects();
 
   return (
-    <main className="min-h-screen bg-white py-14 sm:py-20 px-4 sm:px-6 lg:px-8">
+    <main className="min-h-screen bg-white pt-24 md:pt-20 pb-14 sm:pb-20 px-4 sm:px-6 lg:px-8">
       <div className="max-w-7xl mx-auto">
         <div className="mb-12 sm:mb-16 max-w-3xl">
           <span className="text-xs font-semibold tracking-widest uppercase text-[#DE5D26] block mb-2">

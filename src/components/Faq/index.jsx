@@ -124,6 +124,7 @@ const FAQ = ({ customFaqs = null, title = "Frequently Asked Questions", subtitle
             <Search className="w-4 h-4 text-gray-400 absolute left-4 top-1/2 -translate-y-1/2" />
             <input
               type="text"
+              aria-label="Search questions"
               placeholder="Search questions or keywords..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}

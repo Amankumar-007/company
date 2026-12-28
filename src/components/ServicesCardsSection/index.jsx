@@ -11,6 +11,7 @@ const services = [
     title: "AI Strategy & Custom Solutions",
     description: "Empower your business with AI integration. As a top web development company, we craft custom software solutions that automate operations and accelerate growth.",
     image: "/ai.png",
+    imageBg: "#fffefe",
     href: "/solutions/ai-machine-learning",
     linkText: "AI development services",
     icon: Cpu,
@@ -19,6 +20,7 @@ const services = [
     title: "Web & Mobile App Development",
     description: "High-performance website design and hybrid mobile application development in Delhi NCR. Built with Next.js, React, and Flutter for maximum speed and scalability.",
     image: "/wb.png",
+    imageBg: "#fdf7ea",
     href: "/services/web-development",
     linkText: "Web development services",
     icon: MonitorSmartphone,
@@ -27,6 +29,7 @@ const services = [
     title: "SEO Services & Growth Marketing",
     description: "Optimize your search rankings with our expert SEO agency. Drive organic traffic, optimize Core Web Vitals, and convert leads into revenue with data-driven strategies.",
     image: "/seoo.png",
+    imageBg: "#edfaee",
     href: "/services/seo",
     linkText: "SEO services",
     icon: TrendingUp,
@@ -182,7 +185,7 @@ export default function ServicesCardsSection() {
                   onMouseEnter={() => setHoveredIndex(index)}
                   className={`relative overflow-hidden rounded-[2rem] p-8 pb-10 border transition-[flex-grow,height,width,opacity,transform,background-color,border-color,box-shadow] duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] transform-gpu will-change-[flex-grow,height,width,opacity] flex flex-col justify-between cursor-pointer snap-center
                     /* Desktop flex sizing */
-                    lg:h-[320px] lg:w-auto lg:shrink lg:px-8 lg:pb-10
+                    lg:h-[420px] lg:w-auto lg:shrink lg:px-8 lg:pb-10
                     ${isHovered
                       ? 'lg:flex-[2.5] lg:bg-white lg:border-neutral-300 lg:shadow-xl lg:shadow-neutral-350/20 lg:opacity-100 lg:scale-100'
                       : 'lg:flex-1 lg:bg-white/70 lg:border-neutral-200/50 lg:hover:bg-white/95 lg:hover:border-neutral-300/30 lg:hover:shadow-md lg:hover:shadow-neutral-200/30'
@@ -190,7 +193,7 @@ export default function ServicesCardsSection() {
                     /* Mobile card design */
                     w-[82vw] sm:w-[60vw] shrink-0
                     ${isHovered
-                      ? 'h-[460px] bg-white border-neutral-300 shadow-xl shadow-neutral-350/20 opacity-100 scale-100'
+                      ? 'h-[540px] bg-white border-neutral-300 shadow-xl shadow-neutral-350/20 opacity-100 scale-100'
                       : 'h-[200px] bg-white/70 border-neutral-200/50 opacity-60 scale-[0.96]'
                     }
                   `}
@@ -200,7 +203,7 @@ export default function ServicesCardsSection() {
                     {/* Left Column: Icon & Texts */}
                     <div className="flex flex-col justify-between flex-1 h-full pr-0 lg:pr-5">
                       {/* Top: Icon box */}
-                      <div className="w-10 h-10 rounded-xl bg-[#c3f53c] flex items-center justify-center text-black shadow-md shadow-[#c3f53c]/10 self-start">
+                      <div className="w-10 h-10 shrink-0 rounded-xl bg-[#c3f53c] flex items-center justify-center text-black shadow-md shadow-[#c3f53c]/10 self-start">
                         <IconComponent className="w-5 h-5" />
                       </div>
 
@@ -224,7 +227,7 @@ export default function ServicesCardsSection() {
                         </h3>
                         
                         <div className={`transition-[max-height,margin] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] overflow-hidden ${isHovered
-                            ? 'max-h-[170px] mt-2.5'
+                            ? 'max-h-[260px] mt-2.5'
                             : 'max-h-0 mt-0'
                           }`}>
                           <motion.p
@@ -244,8 +247,9 @@ export default function ServicesCardsSection() {
 
                     {/* Right Column: Image container */}
                     <div
+                      style={{ backgroundColor: service.imageBg }}
                       className={`relative rounded-[1.5rem] overflow-hidden transition-[width,height,opacity,transform] duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] transform-gpu will-change-[width,height,opacity] ${isHovered
-                          ? 'h-[160px] lg:h-full w-full lg:w-[48%] opacity-100 translate-x-0 scale-100'
+                          ? 'h-[160px] shrink-0 lg:h-full w-full lg:w-[40%] xl:w-[48%] opacity-100 translate-x-0 scale-100'
                           : 'h-0 lg:h-full w-full lg:w-0 opacity-0 translate-x-3 scale-95 pointer-events-none'
                         }`}
                     >
@@ -254,7 +258,7 @@ export default function ServicesCardsSection() {
                         alt={service.title}
                         fill
                         sizes="(min-width: 1024px) 25vw, 100vw"
-                        className={`object-cover transition-transform duration-1000 ease-out transform-gpu will-change-transform ${isHovered ? 'scale-100' : 'scale-110'
+                        className={`object-cover lg:object-contain transition-transform duration-1000 ease-out transform-gpu will-change-transform ${isHovered ? 'scale-100' : 'scale-110'
                           }`}
                       />
                     </div>

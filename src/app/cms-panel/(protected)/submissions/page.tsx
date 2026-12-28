@@ -14,7 +14,7 @@ function getInitials(name: string) {
 export default async function AdminSubmissionsPage() {
   const { supabase } = await requireAdmin()
   
-  const { data: submissions } = await supabase
+  const { data: submissions, error } = await supabase
     .from('contacts')
     .select('*')
     .order('created_at', { ascending: false })
@@ -26,6 +26,12 @@ export default async function AdminSubmissionsPage() {
         <h2 className="text-3xl font-bold font-space-grotesk text-zinc-900 tracking-tight">Client Submissions</h2>
         <p className="text-zinc-500 mt-1 text-sm">Review incoming lead requests and project briefs.</p>
       </div>
+
+      {error && (
+        <p role="alert" className="p-4 rounded-xl bg-red-50 border border-red-200 text-sm text-red-700">
+          Submissions could not be loaded: {error.message}. If the table is missing, run docs/supabase-contacts-table.sql in Supabase.
+        </p>
+      )}
 
       {/* Table Container */}
       <div className="bg-white rounded-2xl border border-zinc-200/80 shadow-sm overflow-hidden">
@@ -135,7 +141,7 @@ export default async function AdminSubmissionsPage() {
                                 <span>Attachments ({sub.attachments.length})</span>
                               </div>
                               <div className="space-y-1.5">
-                                {sub.attachments.map((att: any, i: number) => (
+                                {sub.attachments.map((att: { url: string; name?: string }, i: number) => (
                                   <a 
                                     key={i} 
                                     href={att.url} 

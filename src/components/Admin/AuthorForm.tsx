@@ -19,7 +19,7 @@ import { motion, AnimatePresence } from 'framer-motion'
 
 interface AuthorFormProps {
   adminPath: string
-  initialData?: any
+  initialData?: { full_name?: string; email?: string; profile_image?: string; social_links?: Record<string, string> }
   authorId?: string
 }
 
@@ -68,15 +68,15 @@ export default function AuthorForm({ adminPath, initialData, authorId }: AuthorF
 
       const res = await fetch('/api/upload', { method: 'POST', body: formData })
 
-      let json: any = {}
+      let json: { message?: string; file?: { url?: string } } = {}
       try { json = await res.json() } catch {}
 
       if (!res.ok) throw new Error(json.message || 'Upload failed')
       if (!json.file?.url) throw new Error('No URL in upload response')
 
       setProfileImage(json.file.url)
-    } catch (err: any) {
-      setNotification({ type: 'error', message: err.message || 'Image upload failed' })
+    } catch (err) {
+      setNotification({ type: 'error', message: err instanceof Error ? err.message : 'Image upload failed' })
     } finally {
       setUploadingImage(false)
     }

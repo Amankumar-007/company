@@ -20,10 +20,10 @@ export default function NotFoundContent() {
       {/* Glow blob */}
       <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] rounded-full bg-[#ea580c]/5 blur-[120px] pointer-events-none" />
 
-      <div className="relative z-10 text-center max-w-lg mx-auto">
+      <div className="relative z-10 text-center w-full max-w-lg mx-auto">
         {/* 404 */}
         <p
-          className="text-[9rem] sm:text-[14rem] leading-none font-black select-none"
+          className="text-[6rem] sm:text-[14rem] leading-none font-black select-none"
           style={{
             fontFamily: 'var(--font-unbounded)',
             WebkitTextStroke: '1.5px rgba(255,255,255,0.08)',

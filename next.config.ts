@@ -104,6 +104,8 @@ const nextConfig: NextConfig = {
         source: '/(.*)',
         headers: [
           // Security
+          // Browsers remember to use HTTPS only (ignored on plain-HTTP localhost)
+          ...(isProd ? [{ key: 'Strict-Transport-Security', value: 'max-age=31536000' }] : []),
           { key: 'X-Content-Type-Options', value: 'nosniff' },
           { key: 'X-Frame-Options', value: 'DENY' },
           { key: 'X-XSS-Protection', value: '1; mode=block' },
@@ -117,13 +119,15 @@ const nextConfig: NextConfig = {
             value: [
               "default-src 'self'",
               // Google Analytics (gtag) must be allowed here or it is silently blocked
-              "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://www.googletagmanager.com",
+              // 'unsafe-eval' is only needed by React's development tools
+              `script-src 'self' 'unsafe-inline'${isProd ? '' : " 'unsafe-eval'"} https://www.googletagmanager.com`,
               "style-src 'self' 'unsafe-inline'",
               "img-src 'self' data: blob: https://res.cloudinary.com https://images.unsplash.com https://api.iconify.design https://www.googletagmanager.com https://*.google-analytics.com",
               "font-src 'self' data:",
               "media-src 'self' https://res.cloudinary.com",
               "connect-src 'self' https://*.supabase.co https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com",
               "frame-src 'none'",
+              "object-src 'none'",
               "frame-ancestors 'none'",
               "base-uri 'self'",
               "form-action 'self'",

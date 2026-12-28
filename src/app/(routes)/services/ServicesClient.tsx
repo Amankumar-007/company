@@ -213,14 +213,14 @@ const ServicesPage = () => {
           loop
           muted
           playsInline
-          preload="auto"
+          preload="metadata"
           className="absolute inset-0 w-full h-full object-cover object-center pointer-events-none"
         >
           <source src="/LLW_Credentials.mp4" type="video/mp4" />
         </video>
 
         {/* Video Knockout Mask Layer: White canvas with black text, screen-blended so video plays inside text on white background */}
-        <div className="absolute inset-0 bg-white flex items-center justify-center mix-blend-screen pointer-events-none z-10 px-4">
+        <div className="absolute -inset-px bg-white flex items-center justify-center mix-blend-screen pointer-events-none z-10 px-4">
           <h1 className="font-display font-black text-7xl sm:text-9xl md:text-[150px] lg:text-[190px] xl:text-[230px] 2xl:text-[270px] text-black uppercase tracking-tighter leading-none select-none text-center w-full">
             SERVICES
           </h1>

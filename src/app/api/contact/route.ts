@@ -31,7 +31,13 @@ export async function POST(request: Request) {
   const budget = clip(body.budget, 80);
   const currency = clip(body.currency, 10);
   const services = (Array.isArray(body.services) ? body.services : []).map((s) => clip(s, 80)).filter(Boolean).slice(0, 20);
-  const attachments = (Array.isArray(body.attachments) ? (body.attachments as Attachment[]) : []).slice(0, 10);
+  // Only files uploaded through /api/upload: otherwise anyone could put a link to
+  // any website in the notification email and the admin panel.
+  const uploadsPrefix = `https://res.cloudinary.com/${process.env.CLOUDINARY_CLOUD_NAME}/`;
+  const attachments = (Array.isArray(body.attachments) ? (body.attachments as (Attachment | null)[]) : [])
+    .filter((a): a is Attachment => typeof a?.url === 'string' && a.url.startsWith(uploadsPrefix))
+    .slice(0, 10)
+    .map((a) => ({ url: a.url.slice(0, 500), name: clip(a.name, 120), type: clip(a.type, 100) }));
 
   if (!name || !email || !projectDescription) {
     return NextResponse.json({ message: 'Please fill in all required fields.' }, { status: 400 });

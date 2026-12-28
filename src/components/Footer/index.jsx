@@ -59,6 +59,7 @@ export default function Footer() {
             <form onSubmit={handleSubmit} className="ft-newsletter-input-form-1">
               <input
                 type="email"
+                aria-label="Email address"
                 required
                 placeholder="Enter your email"
                 value={email}
@@ -92,7 +93,7 @@ export default function Footer() {
 
             {/* Disclaimer text */}
             <p className="ft-disclaimer-text-1">
-              By subscribing, you agree to our Privacy Policy and consent to receive updates from us.
+              By subscribing, you consent to receive updates from us.
             </p>
 
             {/* Social Icons with border outline */}

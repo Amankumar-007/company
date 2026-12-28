@@ -196,8 +196,9 @@ export default function ContactForm() {
     setUploadedFiles(prev => prev.filter((_, i) => i !== index));
   };
 
+  /** Uploads the picked files. Returns every uploaded file so far, or null if it failed. */
   const uploadFiles = async () => {
-    if (files.length === 0) return;
+    if (files.length === 0) return uploadedFiles;
     
     setIsUploading(true);
     setUploadError('');
@@ -222,12 +223,14 @@ export default function ContactForm() {
       });
       
       const uploadedResults = await Promise.all(uploadPromises);
-      setUploadedFiles(prev => [...prev, ...uploadedResults]);
+      const allUploaded = [...uploadedFiles, ...uploadedResults];
+      setUploadedFiles(allUploaded);
       setFiles([]);
-      
+      return allUploaded;
     } catch (error) {
       console.error('Upload error:', error);
       setUploadError(error instanceof Error ? error.message : 'Upload failed');
+      return null;
     } finally {
       setIsUploading(false);
     }
@@ -239,12 +242,20 @@ export default function ContactForm() {
     setSubmitStatus('idle');
     
     try {
+      // Include files that were picked but not uploaded yet
+      const attachments = await uploadFiles();
+      if (!attachments) {
+        setSubmitStatus('error');
+        setSubmitMessage('Your files could not be uploaded, so nothing was sent yet. Remove them or try again.');
+        return;
+      }
+
       const formDataToSend = {
         ...formData,
         services: selectedServices,
         budget: formatBudget(selectedBudget),
         currency: currency,
-        attachments: uploadedFiles,
+        attachments,
         website: trap
       };
 
@@ -281,12 +292,12 @@ export default function ContactForm() {
   };
 
   return (
-    <div className="min-h-screen bg-white text-black relative">
+    <div className="min-h-screen bg-white text-black relative overflow-x-clip">
       <ContactPattern />
-      <div className="relative z-10 max-w-4xl mx-auto px-6 py-8">
+      <div className="relative z-10 max-w-4xl mx-auto px-6 pt-24 md:pt-8 pb-8">
         {/* Header */}
         <div ref={heroRef} className="text-center mb-20">
-          <h1 className="text-6xl md:text-7xl font-bold mb-8 leading-tight tracking-tight">
+          <h1 className="text-[2.75rem] sm:text-6xl md:text-7xl font-bold mb-8 leading-tight tracking-tight">
             <div className="overflow-hidden pb-2 -mb-2">
               <div className="hero-line">Hey! Tell us all</div>
             </div>
@@ -339,6 +350,7 @@ export default function ContactForm() {
             <WobbleInput
               type="text"
               name="name"
+              aria-label="Your name"
               required
               maxLength={120}
               autoComplete="name"
@@ -353,6 +365,7 @@ export default function ContactForm() {
             <WobbleInput
               type="email"
               name="email"
+              aria-label="Email"
               required
               maxLength={254}
               autoComplete="email"
@@ -366,6 +379,7 @@ export default function ContactForm() {
           <div>
             <WobbleTextarea
               name="projectDescription"
+              aria-label="Tell us about your project"
               required
               maxLength={5000}
               placeholder="Tell us about your project"
@@ -380,6 +394,7 @@ export default function ContactForm() {
             <div className="flex flex-col sm:flex-row sm:items-center justify-between mb-6">
               <h2 className="text-xl font-medium">Project budget</h2>
               <select
+                aria-label="Currency"
                 value={currency}
                 onChange={(e) => handleCurrencyChange(e.target.value)}
                 className="mt-2 sm:mt-0 px-4 py-2 border-2 border-gray-300 rounded-lg focus:border-black focus:outline-none bg-white text-lg font-medium"
@@ -588,23 +603,10 @@ export default function ContactForm() {
           {/* Footer Text */}
           <div className="text-sm text-gray-500 pt-8">
             <p>
-              This site is protected by reCAPTCHA and the Google{' '}
-              <a href="/" className="underline hover:text-black">Privacy Policy</a>{' '}
-              and{' '}
-              <a href="/" className="underline hover:text-black">Terms of Service</a>{' '}
-              apply.
+              We use the details you send here to reply to your enquiry.
             </p>
           </div>
         </form>
-
-        {/* Avatar in corner */}
-        <div className="fixed bottom-8 right-8">
-          <div className="w-16 h-16 bg-gray-200 rounded-full flex items-center justify-center">
-            <div className="w-12 h-12 bg-orange-300 rounded-full flex items-center justify-center">
-              👤
-            </div>
-          </div>
-        </div>
       </div>
     </div>
   );

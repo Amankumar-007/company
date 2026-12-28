@@ -146,7 +146,7 @@ const CubertoProjectsPage = () => {
   return (
     <div ref={containerRef} className="min-h-screen bg-white">
       {/* Header */}
-      <header ref={heroRef} className="relative pt-12 pb-16 lg:pt-14 lg:pb-20">
+      <header ref={heroRef} className="relative pt-24 md:pt-12 pb-16 lg:pt-14 lg:pb-20">
         <ProjectsPattern />
         <div className="relative z-10 max-w-6xl mx-auto px-6 lg:px-8">
           <div className="text-center max-w-3xl mx-auto">

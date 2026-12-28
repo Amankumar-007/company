@@ -470,7 +470,7 @@ export default function LocationPageTemplate({ locSlug, serviceKey }: Props) {
 
             <div className="max-w-md">
               <p className="lp-industries-4">
-                From scalable digital platforms to enterprise infrastructure, we've got you covered. Choose reliability, choose excellence.
+                From scalable digital platforms to enterprise infrastructure, we&apos;ve got you covered. Choose reliability, choose excellence.
               </p>
               <button
                 onClick={openConsultModal}

@@ -122,8 +122,14 @@ export default function Cursor({ state }) {
             });
         }
 
+        let hasMoved = false;
         const manageMouseMove = (e) => {
             mouse.current = { x: e.clientX, y: e.clientY };
+            if (!hasMoved && cursor.current) {
+                hasMoved = true;
+                delayedMouse.current = { ...mouse.current };
+                gsap.set(cursor.current, { opacity: 1 });
+            }
         };
 
         const animate = () => {
@@ -163,6 +169,8 @@ export default function Cursor({ state }) {
                     backgroundColor: state.backgroundColor,
                     width: `${state.size}px`,
                     height: `${state.size}px`,
+                    // Hidden until the mouse first moves: we don't know where it is before that
+                    opacity: 0,
                     position: 'fixed',
                     top: '0px',
                     left: '0px',

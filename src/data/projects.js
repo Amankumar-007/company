@@ -7,9 +7,9 @@ export const projects = [
     status: "LIVE PROJECT",
     liveLink: "https://tomatoai.in/",
     domain: "tomatoai.in",
-    image: "/tomatoai.in_20261005_152514/hero_desktop.png",
-    desktopImage: "/tomatoai.in_20261005_152514/hero_desktop.png",
-    mobileImage: "/tomatoai.in_20261005_152514/hero_mobile.png",
+    image: "/project-shots/tomatoai-desktop-20261228.jpg",
+    desktopImage: "/project-shots/tomatoai-desktop-20261228.jpg",
+    mobileImage: "/project-shots/tomatoai-mobile-20261228.jpg",
     description: "A comprehensive AI-powered hub offering a curated suite of intelligent tools for content creation, prompt optimization, image generation, and workflow automation.",
     category: "AI Platform & Web App",
     developmentTime: "5 Months Development",
@@ -90,12 +90,12 @@ export const projects = [
     screenshots: [
       {
         title: "Desktop Web Experience",
-        url: "/tomatoai.in_20261005_152514/hero_desktop.png",
+        url: "/project-shots/tomatoai-desktop-20261228.jpg",
         device: "desktop"
       },
       {
         title: "Mobile App View",
-        url: "/tomatoai.in_20261005_152514/hero_mobile.png",
+        url: "/project-shots/tomatoai-mobile-20261228.jpg",
         device: "mobile"
       }
     ],
@@ -116,9 +116,9 @@ export const projects = [
     status: "LIVE PROJECT",
     liveLink: "https://awasdhara.in/",
     domain: "awasdhara.in",
-    image: "/awasdhara.in_20260814_114713/hero_desktop.png",
-    desktopImage: "/awasdhara.in_20260814_114713/hero_desktop.png",
-    mobileImage: "/awasdhara.in_20260814_114713/hero_mobile.png",
+    image: "/project-shots/awasdhara-desktop-20261228.jpg",
+    desktopImage: "/project-shots/awasdhara-desktop-20261228.jpg",
+    mobileImage: "/project-shots/awasdhara-mobile-20261228.jpg",
     description: "A premier real estate platform connecting buyers, investors, and developers across India — engineered for prime residential & commercial plotted developments with immersive media.",
     category: "Real Estate & Web App",
     developmentTime: "6 Months Development",
@@ -199,12 +199,12 @@ export const projects = [
     screenshots: [
       {
         title: "Desktop Luxury Showcase",
-        url: "/awasdhara.in_20260814_114713/hero_desktop.png",
+        url: "/project-shots/awasdhara-desktop-20261228.jpg",
         device: "desktop"
       },
       {
         title: "Mobile Portal View",
-        url: "/awasdhara.in_20260814_114713/hero_mobile.png",
+        url: "/project-shots/awasdhara-mobile-20261228.jpg",
         device: "mobile"
       }
     ],
@@ -225,9 +225,9 @@ export const projects = [
     status: "LIVE PROJECT",
     liveLink: "https://snippetsx.com/",
     domain: "snippetsx.com",
-    image: "/snippetsx.com_20261005_152434/hero_desktop.png",
-    desktopImage: "/snippetsx.com_20261005_152434/hero_desktop.png",
-    mobileImage: "/snippetsx.com_20261005_152434/hero_mobile.png",
+    image: "/project-shots/snippetsx-desktop-20261228.jpg",
+    desktopImage: "/project-shots/snippetsx-desktop-20261228.jpg",
+    mobileImage: "/project-shots/snippetsx-mobile-20261228.jpg",
     description: "A high-performance real-time collaborative code sharing and sandboxed execution workspace for technical interviews, pair programming, and rapid prototyping.",
     category: "Developer Tool & Web App",
     developmentTime: "4 Months Development",
@@ -308,12 +308,12 @@ export const projects = [
     screenshots: [
       {
         title: "Desktop Code Editor",
-        url: "/snippetsx.com_20261005_152434/hero_desktop.png",
+        url: "/project-shots/snippetsx-desktop-20261228.jpg",
         device: "desktop"
       },
       {
         title: "Mobile Workspace View",
-        url: "/snippetsx.com_20261005_152434/hero_mobile.png",
+        url: "/project-shots/snippetsx-mobile-20261228.jpg",
         device: "mobile"
       }
     ],
@@ -442,9 +442,9 @@ export const projects = [
     status: "LIVE PROJECT",
     liveLink: "https://icbrwellness.com/",
     domain: "icbrwellness.com",
-    image: "/icbrwellness.com_20261005_152557/hero_desktop.png",
-    desktopImage: "/icbrwellness.com_20261005_152557/hero_desktop.png",
-    mobileImage: "/icbrwellness.com_20261005_152557/hero_mobile.png",
+    image: "/project-shots/icbrwellness-desktop-20261228.jpg",
+    desktopImage: "/project-shots/icbrwellness-desktop-20261228.jpg",
+    mobileImage: "/project-shots/icbrwellness-mobile-20261228.jpg",
     description: "An integrated holistic healthcare platform offering doorstep home visits, in-clinic consultations, and encrypted telemedicine across Ayurveda, Physiotherapy, Homeopathy, Mental Health, and Naturopathy.",
     category: "HealthTech & Wellness Platform",
     developmentTime: "4 Months Development",
@@ -524,12 +524,12 @@ export const projects = [
     screenshots: [
       {
         title: "Holistic Wellness Portal",
-        url: "/icbrwellness.com_20261005_152557/hero_desktop.png",
+        url: "/project-shots/icbrwellness-desktop-20261228.jpg",
         device: "desktop"
       },
       {
         title: "Mobile Appointment Flow",
-        url: "/icbrwellness.com_20261005_152557/hero_mobile.png",
+        url: "/project-shots/icbrwellness-mobile-20261228.jpg",
         device: "mobile"
       }
     ],
@@ -550,9 +550,9 @@ export const projects = [
     status: "LIVE PROJECT",
     liveLink: "https://www.getbeds.in/",
     domain: "getbeds.in",
-    image: "/getbeds.in_20261005_152532/hero_desktop.png",
-    desktopImage: "/getbeds.in_20261005_152532/hero_desktop.png",
-    mobileImage: "/getbeds.in_20261005_152532/hero_mobile.png",
+    image: "/project-shots/getbeds-desktop-20261228.jpg",
+    desktopImage: "/project-shots/getbeds-desktop-20261228.jpg",
+    mobileImage: "/project-shots/getbeds-mobile-20261228.jpg",
     description: "India's emergency healthcare infrastructure platform enabling real-time ICU/hospital bed discovery, surgery package price comparisons, top doctor appointments, and instant emergency admission routing.",
     category: "Emergency HealthTech & Hospital Network",
     developmentTime: "5 Months Development",
@@ -632,12 +632,12 @@ export const projects = [
     screenshots: [
       {
         title: "Hospital & Bed Discovery Portal",
-        url: "/getbeds.in_20261005_152532/hero_desktop.png",
+        url: "/project-shots/getbeds-desktop-20261228.jpg",
         device: "desktop"
       },
       {
         title: "Mobile Emergency Flow",
-        url: "/getbeds.in_20261005_152532/hero_mobile.png",
+        url: "/project-shots/getbeds-mobile-20261228.jpg",
         device: "mobile"
       }
     ],
@@ -658,9 +658,9 @@ export const projects = [
     status: "LIVE PROJECT",
     liveLink: "https://www.gamersground.in/",
     domain: "gamersground.in",
-    image: "/gamersground.in_20261005_153500/hero_desktop.png",
-    desktopImage: "/gamersground.in_20261005_153500/hero_desktop.png",
-    mobileImage: "/gamersground.in_20261005_153500/hero_mobile.png",
+    image: "/project-shots/gamersground-desktop-20261228.jpg",
+    desktopImage: "/project-shots/gamersground-desktop-20261228.jpg",
+    mobileImage: "/project-shots/gamersground-mobile-20261228.jpg",
     description: "India's #1 gaming classifieds platform for peer-to-peer buying and selling of verified gaming accounts (BGMI, Clash of Clans, Valorant, Free Fire) with direct buyer-to-seller chat, zero middlemen fees, and anti-scam protection.",
     category: "Gaming Marketplace & Web App",
     developmentTime: "3.5 Months Development",
@@ -739,12 +739,12 @@ export const projects = [
     screenshots: [
       {
         title: "Gaming Classifieds Marketplace",
-        url: "/gamersground.in_20261005_153500/hero_desktop.png",
+        url: "/project-shots/gamersground-desktop-20261228.jpg",
         device: "desktop"
       },
       {
         title: "Mobile Marketplace Feed",
-        url: "/gamersground.in_20261005_153500/hero_mobile.png",
+        url: "/project-shots/gamersground-mobile-20261228.jpg",
         device: "mobile"
       }
     ],

@@ -2,6 +2,7 @@
 
 import React, { useState, useRef } from 'react';
 import Link from 'next/link';
+import Image from 'next/image';
 import { useInView, motion } from 'framer-motion';
 import { Zap, Globe, BarChart3, Star } from 'lucide-react';
 
@@ -328,7 +329,7 @@ export default function HomeSeoSection() {
             {/* Col 1: Blue Card */}
             <motion.div variants={fadeInUp} className="relative bg-blue-600 rounded-[2rem] p-6 lg:p-8 h-[420px] overflow-hidden flex flex-col justify-between group">
               <div className="absolute inset-0">
-                <img src="https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&w=800&q=80" alt="TwoFloww Team" className="w-full h-full object-cover mix-blend-overlay opacity-50 group-hover:scale-105 transition-transform duration-700" />
+                <Image src="https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&w=800&q=80" alt="TwoFloww Team" fill sizes="33vw" className="object-cover mix-blend-overlay opacity-50 group-hover:scale-105 transition-transform duration-700" />
               </div>
               <div className="relative z-10 flex justify-between items-start">
                 <span className="text-xl font-black text-white tracking-tighter">TwoFloww</span>
@@ -389,7 +390,7 @@ export default function HomeSeoSection() {
               {/* Slide 1: Blue Card */}
               <div className="relative bg-blue-600 rounded-[2rem] p-6 shrink-0 w-[82vw] snap-center h-[340px] overflow-hidden flex flex-col justify-between group">
                 <div className="absolute inset-0">
-                  <img src="https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&w=800&q=80" alt="TwoFloww Team" className="w-full h-full object-cover mix-blend-overlay opacity-50" />
+                  <Image src="https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&w=800&q=80" alt="TwoFloww Team" fill sizes="82vw" className="object-cover mix-blend-overlay opacity-50" />
                 </div>
                 <div className="relative z-10 flex justify-between items-start">
                   <span className="text-lg font-black text-white tracking-tighter">TwoFloww</span>

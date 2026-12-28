@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useId, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import Link from 'next/link';
 import Image from 'next/image';
@@ -400,42 +400,48 @@ const getModulePattern = (index: number) => {
 };
 
 // ── CUSTOM HIGH-TECH SVG PATTERN COMPONENTS ────────────────────────────
-const ArchitecturalGridPattern = ({ className = 'opacity-[0.04]' }: { className?: string }) => (
+const ArchitecturalGridPattern = ({ className = 'opacity-[0.04]' }: { className?: string }) => {
+  const id = useId();
+  return (
   <div className={`absolute inset-0 pointer-events-none overflow-hidden ${className}`}>
     <svg className="w-full h-full" xmlns="http://www.w3.org/2000/svg">
       <defs>
-        <pattern id="arch-grid-pattern" width="48" height="48" patternUnits="userSpaceOnUse">
+        <pattern id={`${id}-grid`} width="48" height="48" patternUnits="userSpaceOnUse">
           <path d="M 48 0 L 0 0 0 48" fill="none" stroke="currentColor" strokeWidth="1" strokeDasharray="3 3" />
           <path d="M 0 0 L 5 0 M 0 0 L 0 5 M 48 0 L 43 0 M 48 0 L 48 5 M 0 48 L 0 43 M 0 48 L 5 48 M 48 48 L 43 48 M 48 48 L 48 43" stroke="currentColor" strokeWidth="1.2" fill="none" />
           <circle cx="24" cy="24" r="1" fill="currentColor" opacity="0.6" />
         </pattern>
-        <radialGradient id="arch-vignette" cx="50%" cy="50%" r="50%">
+        <radialGradient id={`${id}-vignette`} cx="50%" cy="50%" r="50%">
           <stop offset="0%" stopColor="white" stopOpacity="1" />
           <stop offset="65%" stopColor="white" stopOpacity="0.8" />
           <stop offset="100%" stopColor="white" stopOpacity="0" />
         </radialGradient>
-        <mask id="arch-vignette-mask">
-          <rect width="100%" height="100%" fill="url(#arch-vignette)" />
+        <mask id={`${id}-mask`}>
+          <rect width="100%" height="100%" fill={`url(#${id}-vignette)`} />
         </mask>
       </defs>
-      <rect width="100%" height="100%" fill="url(#arch-grid-pattern)" mask="url(#arch-vignette-mask)" />
+      <rect width="100%" height="100%" fill={`url(#${id}-grid)`} mask={`url(#${id}-mask)`} />
     </svg>
   </div>
-);
+  );
+};
 
-const CyberMatrixPattern = ({ className = 'opacity-20' }: { className?: string }) => (
+const CyberMatrixPattern = ({ className = 'opacity-20' }: { className?: string }) => {
+  const id = useId();
+  return (
   <div className={`absolute inset-0 pointer-events-none overflow-hidden ${className}`}>
     <svg className="w-full h-full" xmlns="http://www.w3.org/2000/svg">
       <defs>
-        <pattern id="cyber-matrix-grid" width="28" height="28" patternUnits="userSpaceOnUse">
+        <pattern id={id} width="28" height="28" patternUnits="userSpaceOnUse">
           <circle cx="2" cy="2" r="1" fill="currentColor" />
           <path d="M 14 0 L 14 28 M 0 14 L 28 14" stroke="currentColor" strokeWidth="0.5" strokeDasharray="1 7" opacity="0.4" />
         </pattern>
       </defs>
-      <rect width="100%" height="100%" fill="url(#cyber-matrix-grid)" />
+      <rect width="100%" height="100%" fill={`url(#${id})`} />
     </svg>
   </div>
-);
+  );
+};
 
 // Visual style per capability card (cycled by index). The card copy is
 // per-service and comes from src/data/service-page-details.js.
@@ -780,7 +786,7 @@ export default function ServicePageTemplate({ slug }: { slug: string }) {
           loop
           muted
           playsInline
-          preload="auto"
+          preload="metadata"
           className="absolute inset-0 w-full h-full object-cover object-center pointer-events-none"
         >
           <source src="/LLW_Credentials.mp4" type="video/mp4" />
@@ -789,7 +795,7 @@ export default function ServicePageTemplate({ slug }: { slug: string }) {
         {/* 2. Video-in-Text Mask Layer: White background with pure black text, screen-blended so video plays inside text */}
         <div 
           aria-hidden="true"
-          className="absolute inset-0 bg-white flex flex-col items-center justify-center mix-blend-screen pointer-events-none z-10 px-4 sm:px-6 lg:px-8"
+          className="absolute -inset-px bg-white flex flex-col items-center justify-center mix-blend-screen pointer-events-none z-10 px-4 sm:px-6 lg:px-8"
         >
           <div className="w-full max-w-5xl mx-auto flex flex-col items-center justify-center">
             <p className="font-display font-black text-5xl sm:text-7xl md:text-8xl lg:text-9xl text-black tracking-[-0.035em] leading-[0.98] sm:leading-[0.92] max-w-5xl mx-auto text-balance uppercase text-center">

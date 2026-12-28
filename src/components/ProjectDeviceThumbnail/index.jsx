@@ -59,6 +59,7 @@ const ProjectDeviceThumbnail = ({
           <button
             type="button"
             role="tab"
+            aria-label="Desktop view"
             aria-selected={activeView === 'desktop'}
             onClick={(e) => {
               e.stopPropagation();
@@ -92,6 +93,7 @@ const ProjectDeviceThumbnail = ({
           <button
             type="button"
             role="tab"
+            aria-label="Mobile view"
             aria-selected={activeView === 'mobile'}
             onClick={(e) => {
               e.stopPropagation();
@@ -159,7 +161,7 @@ const ProjectDeviceThumbnail = ({
             {/* Ambient matching backdrop glow */}
             {desktopImage && (
               <div className="absolute inset-0 pointer-events-none opacity-20 blur-3xl scale-125">
-                <Image src={desktopImage} alt="" fill className="object-cover" />
+                <Image src={desktopImage} alt="" fill sizes="128px" className="object-cover" />
               </div>
             )}
 
