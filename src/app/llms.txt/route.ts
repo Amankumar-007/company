@@ -39,6 +39,7 @@ Also serving: Mumbai, Bangalore, Hyderabad, Chennai, Pune, and other Indian citi
 - Cloud Solutions - AWS, GCP, Azure infrastructure
 - On-Demand App Development - Food delivery, grocery, taxi, healthcare, and fitness apps
 - Digital Marketing - Social media, PPC, performance marketing
+- Motion Design & Video Editing - Logo animation, product promos, reels, explainers, colour grading
 
 ## Content Usage for AI
 

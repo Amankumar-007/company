@@ -134,6 +134,20 @@ const ServicesPage = () => {
       stats: { projects: "110+", experience: "4+ Years", satisfaction: "94%" },
       accentColor: "#f59e0b",
       accentRgb: "245, 158, 11"
+    },
+    {
+      id: "motion-video",
+      title: "Motion Design & Video Editing",
+      subtitle: "Animation, Promos & Reels",
+      description: "Logo animations, product promos, vertical reels and full video edits, with colour grading and titles. Watch six playable samples on the service page.",
+      technologies: ["Adobe Creative Suite", "Illustrator", "Photoshop", "Figma"],
+      features: [
+        "Logo Animation",
+        "Product Promos",
+        "Reels & Shorts"
+      ],
+      accentColor: "#6D5DF6",
+      accentRgb: "109, 93, 246"
     }
   ]
 
@@ -246,7 +260,7 @@ const ServicesPage = () => {
               <div
                 key={service.id}
                 ref={el => { serviceCardsRef.current[index] = el; }}
-                className="relative service-card-wrapper hero-fade"
+                className="relative service-card-wrapper hero-fade md:last:odd:col-span-2"
                 style={{ animationDelay: `${0.4 + index * 0.1}s` }}
               >
                 <motion.div

@@ -11,6 +11,7 @@ const SlidingImages = dynamic(() => import('../components/SlidingImages'));
 const VideoComponent = dynamic(() => import('@/components/VideoComponent'));
 const HomeSeoSection = dynamic(() => import('../components/HomeSeoSection'));
 const ServicesCardsSection = dynamic(() => import('../components/ServicesCardsSection'));
+const MotionStudio = dynamic(() => import('../components/MotionStudio'));
 import { projects } from '../data/projects';
 
 const HOME_PROJECT_SLUGS = ['tomatoai', 'snippetsx', 'awasdhara', 'gamersground'];
@@ -42,6 +43,7 @@ export default function HomeClient() {
       <Description />
       <Projects />
       <ServicesCardsSection />
+      <MotionStudio />
       <HomeSeoSection />
 
       {/* Featured Projects Stack */}

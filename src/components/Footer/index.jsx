@@ -207,6 +207,7 @@ export default function Footer() {
               <Link href="/services/digital-marketing" className="footer-link">Digital Marketing</Link>
               <Link href="/services/ecommerce-development" className="footer-link">Ecommerce & Shopify</Link>
               <Link href="/services/custom-software-development" className="footer-link">Custom Software</Link>
+              <Link href="/services/motion-design-video-editing" className="footer-link">Motion & Video</Link>
             </div>
 
             {/* Areas We Serve */}

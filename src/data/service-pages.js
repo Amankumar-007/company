@@ -506,6 +506,76 @@ export const servicePages = [
       { q: 'Will we own the source code?', a: 'Yes. You receive full ownership of the source code, infrastructure accounts and documentation.' },
     ],
   },
+
+  // ───────────────────────────────────────────────────────────────────────────
+  {
+    slug: 'motion-design-video-editing',
+    name: 'Motion Design & Video Editing',
+    seo: {
+      title: 'Motion Design & Video Editing Services | Twofloww',
+      description:
+        'Motion design and video editing services in India: logo animation, product promos, reels, explainers, colour grading and titles. Watch samples, get a quote.',
+    },
+    eyebrow: 'Motion graphics and video editing',
+    h1: 'Motion Design and Video Editing Services in India',
+    intro: [
+      'Twofloww creates motion graphics and edits video for brands, startups and creators: logo animations, product promos, explainers, social reels and finished edits of footage you already have.',
+      'We also design and build websites and apps, so the animation in your launch video, your landing page and your product can share one look.',
+    ],
+    offerings: {
+      heading: 'Motion design and video editing services we offer',
+      items: [
+        { title: 'Logo animation', desc: 'Short intros, outros and app splash animations made from your existing logo files.' },
+        { title: 'Product and app promos', desc: 'Launch videos that show your real screens in motion, with headlines that explain what the product does.' },
+        { title: 'Reels, Shorts and vertical ads', desc: 'Fast 9:16 edits with captions, punch-in zooms and a hook in the first second.' },
+        { title: 'Kinetic typography', desc: 'Animated type for teasers, quotes, lyrics and announcements when you have a message but no footage.' },
+        { title: 'Explainer videos', desc: 'Script, storyboard and animation that walk viewers through a service or process step by step.' },
+        { title: 'Video editing', desc: 'Raw footage cut into a clear story, with pacing, transitions, music and sound clean-up.' },
+        { title: 'Colour grading and titles', desc: 'Matched colour across every shot, plus titles, lower thirds and end cards in your brand style.' },
+        { title: '3D loops and web animation', desc: 'Seamless 3D loops for website heroes and event screens, exported light enough to load quickly.' },
+      ],
+    },
+    approach: {
+      heading: 'Every cut and movement has a job',
+      paragraphs: [
+        'We start with where the video will be watched. A reel seen on a phone with the sound off needs a different opening, size and caption style from a film on your homepage, so format comes before design.',
+        'You approve a storyboard and still style frames before we animate anything. Changing a still is quick, while changing a finished animation is not, so this keeps feedback early and the budget predictable.',
+        'We deliver exports sized for each place you publish: landscape, square and vertical, with captions where they help. For websites we compress the files so the video does not slow the page down.',
+      ],
+    },
+    process: [
+      { title: 'Brief', desc: 'Goal, audience, length and the platforms it will run on.' },
+      { title: 'Script & storyboard', desc: 'What happens in each scene, agreed in writing and sketches.' },
+      { title: 'Style frames', desc: 'Still designs that set the look before animation starts.' },
+      { title: 'Animate & edit', desc: 'A first cut for review, then refinements from your feedback.' },
+      { title: 'Export', desc: 'Final files in every size you need.' },
+    ],
+    tech: ['After Effects', 'Premiere Pro', 'DaVinci Resolve', 'Blender', 'Figma', 'Illustrator', 'Photoshop', 'Lottie'],
+    cost: {
+      heading: 'What affects the cost of motion design and video editing?',
+      paragraphs: [
+        'Length matters less than complexity. A ten-second 3D animation can take longer than editing a two-minute interview, so we price from the storyboard and not by the second.',
+        'After a free consultation you get an itemised quote with a fixed scope, the number of revision rounds and the list of files you will receive.',
+      ],
+      factors: ['Style: 2D, 3D, type or live footage', 'Length and number of scenes', 'Amount of raw footage to sort', 'Script, voiceover and music licences', 'Number of formats and languages', 'Revision rounds'],
+    },
+    whyUs: [
+      { title: 'See the look before we animate', desc: 'Style frames and a storyboard are approved first, so the first cut holds no surprises.' },
+      { title: 'Design, video and web in one team', desc: 'Your video, website and product use the same colours, type and movement.' },
+      { title: 'Made for each platform', desc: 'Separate landscape, square and vertical versions, each framed for its screen.' },
+      { title: 'Ready for your website', desc: 'We can also add the video to your site and keep the page fast.' },
+    ],
+    caseStudies: ['tomatoai', 'snippetsx', 'gamersground'],
+    solutions: ['startup-acceleration', 'ecommerce-solutions'],
+    faqs: [
+      { q: 'What is the difference between motion design and video editing?', a: 'Motion design creates movement from scratch: animated logos, type, illustrations and 3D. Video editing shapes recorded footage into a story through cuts, sound and colour. Many projects use both, and we do both.' },
+      { q: 'Can you edit footage we have already recorded?', a: 'Yes. Send us the raw files through a shared drive, along with any examples you like. We sort the footage, propose a structure and send a first cut for review.' },
+      { q: 'Do you make Instagram Reels and YouTube Shorts?', a: 'Yes. We edit vertical 9:16 videos with captions and quick pacing, and can cut several short clips from one longer recording.' },
+      { q: 'Can you animate our existing logo?', a: 'Yes. A vector file such as SVG, AI or PDF works best. If you only have an image, we can redraw it first.' },
+      { q: 'What files will we receive?', a: 'Finished MP4 files in the sizes agreed in the quote. For websites and apps we can also provide lightweight loops, transparent video or Lottie files where they suit.' },
+      { q: 'Are the sample videos on this page client projects?', a: 'No. We made them in our studio to show different styles. Some of them feature screens from websites in our portfolio.' },
+    ],
+  },
 ];
 
 export const getServicePage = (slug) => servicePages.find((p) => p.slug === slug) || null;
@@ -520,4 +590,5 @@ export const legacyServiceIds = {
   'social-media': 'digital-marketing',
   'ui-ux-design': 'ui-ux-design',
   'cloud-solutions': 'custom-software-development',
+  'motion-video': 'motion-design-video-editing',
 };

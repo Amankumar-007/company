@@ -42,6 +42,7 @@ import {
   User
 } from 'lucide-react';
 import TechLogo from '@/components/TechLogo';
+import MotionStudio from '@/components/MotionStudio';
 import { openConsultModal } from '@/components/ConsultModal';
 import { servicePages, getServicePage } from '@/data/service-pages';
 import { getServiceDetails } from '@/data/service-page-details';
@@ -718,6 +719,7 @@ export default function ServicePageTemplate({ slug }: { slug: string }) {
     return () => window.removeEventListener('scroll', handleScroll);
   }, [page.offerings.items.length]);
 
+  const isMotionPage = page.slug === 'motion-design-video-editing';
   const url = `${BASE_URL}/services/${page.slug}`;
   const caseStudies = page.caseStudies
     .map((s: string) => getProjectBySlug(s))
@@ -789,7 +791,7 @@ export default function ServicePageTemplate({ slug }: { slug: string }) {
           preload="metadata"
           className="absolute inset-0 w-full h-full object-cover object-center pointer-events-none"
         >
-          <source src="/LLW_Credentials.mp4" type="video/mp4" />
+          <source src={isMotionPage ? '/motion/form.mp4' : '/LLW_Credentials.mp4'} type="video/mp4" />
         </video>
 
         {/* 2. Video-in-Text Mask Layer: White background with pure black text, screen-blended so video plays inside text */}
@@ -906,6 +908,9 @@ export default function ServicePageTemplate({ slug }: { slug: string }) {
           </div>
         </div>
       </section>
+
+      {/* Playable samples, only on the motion & video page */}
+      {isMotionPage && <div className="mt-20"><MotionStudio showServiceLink={false} /></div>}
 
       {/* ── 2. EXPANDABLE HOVER ACCORDION SECTION (IMAGE 1 SPEC WITH 3D PYRAMID ART) ── */}
       <section id="modular-specializations" className="py-24 px-5 bg-white relative">
