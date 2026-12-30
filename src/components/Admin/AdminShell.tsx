@@ -2,7 +2,7 @@
 
 import Link from 'next/link'
 import { useSelectedLayoutSegment } from 'next/navigation'
-import { LayoutDashboard, FileText, MessageSquare, LogOut, ArrowLeft, Users } from 'lucide-react'
+import { LayoutDashboard, FileText, MessageSquare, LogOut, ArrowLeft, Users, Clapperboard } from 'lucide-react'
 import Image from 'next/image'
 import { signOut } from '@/lib/admin/actions'
 
@@ -31,6 +31,12 @@ export default function AdminShell({ adminPath, children }: { adminPath: string;
       href: `${adminPath}/authors`,
       icon: Users,
       active: section === 'authors'
+    },
+    {
+      name: 'Reels',
+      href: `${adminPath}/reels`,
+      icon: Clapperboard,
+      active: section === 'reels'
     },
     {
       name: 'Submissions',

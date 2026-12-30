@@ -326,9 +326,9 @@ const CTABannerSection = () => {
               transition={{ duration: 0.8, ease: "easeOut" }}
               className="absolute right-32 top-8 w-[260px] bg-[#111] rounded-2xl p-6 text-white shadow-2xl border border-white/10"
             >
-              <h4 className="text-lg font-medium mb-4 flex items-center gap-2">
+              <h3 className="text-lg font-medium mb-4 flex items-center gap-2">
                 Expertise <span className="w-2 h-2 rounded-full bg-[#C3F53C]"></span>
-              </h4>
+              </h3>
               <p className="text-gray-400 text-sm leading-relaxed font-medium">
                 Design<br/>
                 Development<br/>
@@ -346,7 +346,7 @@ const CTABannerSection = () => {
             >
               <div className="flex justify-between items-start mb-6">
                 <div>
-                  <h4 className="font-semibold text-sm">Performance</h4>
+                  <h3 className="font-semibold text-sm">Performance</h3>
                   <p className="text-[10px] text-gray-500">In the past 7 days</p>
                 </div>
                 <svg className="w-5 h-5 text-gray-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">

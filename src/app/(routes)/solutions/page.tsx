@@ -6,7 +6,7 @@ const BASE_URL = 'https://www.twofloww.in';
 export const metadata = {
   title: 'On-Demand App & Software Development Solutions',
   description:
-    'Twofloww is India\'s top on-demand app development company. We build food delivery apps, taxi booking platforms, grocery delivery, fitness apps, FinTech, AI automation, enterprise digital transformation & e-commerce solutions. Free consultation. Serving Delhi NCR, Mumbai, Bangalore, USA, UK, UAE, Canada & Australia.',
+    'App and software solutions from Twofloww: food delivery, taxi, grocery, fitness, dating, fintech, healthcare and AI. See features, timelines and pricing.',
   robots: {
     index: true,
     follow: true,

@@ -162,6 +162,7 @@ export default function Footer() {
               <a href="/solutions" className="footer-link">Solutions</a>
               <a href="/projects" className="footer-link">Projects</a>
               <a href="/case-studies" className="footer-link">Case Studies</a>
+              <a href="/reels" className="footer-link">Reels</a>
               <a href="/industries" className="footer-link">Industries</a>
               <a href="/locations" className="footer-link">Locations</a>
               <a href="/blog" className="footer-link">Blog</a>

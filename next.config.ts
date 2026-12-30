@@ -1,5 +1,10 @@
 import type { NextConfig } from "next";
 
+// Reels are streamed from, and uploaded to, our own Supabase project
+const supabaseOrigin = process.env.NEXT_PUBLIC_SUPABASE_URL
+  ? new URL(process.env.NEXT_PUBLIC_SUPABASE_URL).origin
+  : '';
+
 const nextConfig: NextConfig = {
   // Gzip/Brotli compression for all responses
   compress: true,
@@ -122,10 +127,11 @@ const nextConfig: NextConfig = {
               // 'unsafe-eval' is only needed by React's development tools
               `script-src 'self' 'unsafe-inline'${isProd ? '' : " 'unsafe-eval'"} https://www.googletagmanager.com`,
               "style-src 'self' 'unsafe-inline'",
-              "img-src 'self' data: blob: https://res.cloudinary.com https://images.unsplash.com https://api.iconify.design https://www.googletagmanager.com https://*.google-analytics.com",
+              `img-src 'self' data: blob: ${supabaseOrigin} https://res.cloudinary.com https://images.unsplash.com https://api.iconify.design https://www.googletagmanager.com https://*.google-analytics.com`,
               "font-src 'self' data:",
-              "media-src 'self' https://res.cloudinary.com",
-              "connect-src 'self' https://*.supabase.co https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com",
+              // blob: lets the admin panel preview a video before it is uploaded
+              `media-src 'self' blob: ${supabaseOrigin} https://res.cloudinary.com`,
+              `connect-src 'self' ${supabaseOrigin} https://*.supabase.co https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com`,
               "frame-src 'none'",
               "object-src 'none'",
               "frame-ancestors 'none'",

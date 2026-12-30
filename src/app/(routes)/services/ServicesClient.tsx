@@ -33,7 +33,21 @@ const ServicesPage = () => {
 
   // Refs for GSAP animations
   const heroRef = useRef(null)
+  const videoRef = useRef<HTMLVideoElement>(null)
   const servicesRef = useRef(null)
+
+  // Load and play the 7MB clip only on wider screens, and only while it's visible
+  useEffect(() => {
+    const video = videoRef.current
+    if (!video || !window.matchMedia('(min-width: 768px) and (prefers-reduced-motion: no-preference)').matches) return
+    const observer = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) video.play().catch(() => {})
+      else video.pause()
+    })
+    observer.observe(video)
+    return () => observer.disconnect()
+  }, [])
+
   const processRef = useRef(null)
   const ctaRef = useRef(null)
   const serviceCardsRef = useRef<(HTMLDivElement | null)[]>([])
@@ -221,24 +235,30 @@ const ServicesPage = () => {
         ref={heroRef}
         className="relative w-full min-h-[75vh] sm:min-h-[82vh] lg:min-h-[88vh] overflow-hidden flex flex-col items-center justify-center text-center bg-white px-4 pt-28 sm:pt-32 pb-16 isolate"
       >
-        {/* Looping Background Video */}
+        {/* Clip that plays inside the big word. Phones get plain black letters. */}
         <video
-          autoPlay
+          ref={videoRef}
           loop
           muted
           playsInline
-          preload="metadata"
-          className="absolute inset-0 w-full h-full object-cover object-center pointer-events-none"
+          preload="none"
+          aria-hidden="true"
+          className="absolute inset-0 hidden h-full w-full bg-black object-cover object-center pointer-events-none md:block"
         >
           <source src="/LLW_Credentials.mp4" type="video/mp4" />
         </video>
 
-        {/* Video Knockout Mask Layer: White canvas with black text, screen-blended so video plays inside text on white background */}
-        <div className="absolute -inset-px bg-white flex items-center justify-center mix-blend-screen pointer-events-none z-10 px-4">
-          <h1 className="font-display font-black text-7xl sm:text-9xl md:text-[150px] lg:text-[190px] xl:text-[230px] 2xl:text-[270px] text-black uppercase tracking-tighter leading-none select-none text-center w-full">
-            SERVICES
-          </h1>
+        {/* White sheet with black letters; the screen blend shows the clip through the letters */}
+        <div
+          aria-hidden="true"
+          className="absolute -inset-px bg-white flex items-center justify-center md:mix-blend-screen pointer-events-none z-10 px-4 font-display font-black text-[18vw] sm:text-9xl md:text-[150px] lg:text-[190px] xl:text-[230px] 2xl:text-[270px] text-black uppercase tracking-tighter leading-none select-none"
+        >
+          Services
         </div>
+
+        <h1 className="relative z-20 max-w-3xl font-display text-xl font-semibold leading-snug tracking-tight text-zinc-900 sm:text-3xl">
+          Web development, app, design and marketing services in India
+        </h1>
 
         {/* Interactive CTA Button above the mask */}
         <div className="relative z-20 mt-auto pt-6 flex items-center justify-center">
@@ -267,7 +287,6 @@ const ServicesPage = () => {
                   className="bg-white border-2 border-gray-200 p-6 sm:p-10 cursor-pointer transition-all duration-500 h-full rounded-2xl relative overflow-hidden group"
                   onMouseEnter={() => setHoveredService(service.id)}
                   onMouseLeave={() => setHoveredService(null)}
-                  onClick={() => { window.location.href = servicePageHref(service.id) }}
                   animate={{
                     borderColor: hoveredService === service.id ? service.accentColor : '#e5e7eb',
                     boxShadow: hoveredService === service.id
@@ -279,8 +298,8 @@ const ServicesPage = () => {
                 >
                   {/* Subtle hover bloom glow in top-right */}
                   <div
-                    className="absolute -top-12 -right-12 w-36 h-36 opacity-0 rounded-full blur-3xl pointer-events-none transition-all duration-700 group-hover:opacity-20 group-hover:scale-150"
-                    style={{ backgroundColor: service.accentColor }}
+                    className="absolute -top-20 -right-20 w-56 h-56 opacity-0 pointer-events-none transition-opacity duration-700 group-hover:opacity-20"
+                    style={{ backgroundImage: `radial-gradient(closest-side, ${service.accentColor}, transparent)` }}
                   />
 
                   {/* Service Header */}
@@ -292,23 +311,20 @@ const ServicesPage = () => {
                       >
                         SERVICE {String(index + 1).padStart(2, '0')}
                       </span>
-                      <motion.h3
+                      <h2
                         className="text-3xl lg:text-4xl font-black mb-3 leading-tight"
-                        animate={{
-                          scale: hoveredService === service.id ? 1.01 : 1
-                        }}
-                        transition={{ duration: 0.3 }}
                       >
-                        <Link href={servicePageHref(service.id)} onClick={(e) => e.stopPropagation()}>
+                        {/* after: makes the whole card the link */}
+                        <Link href={servicePageHref(service.id)} className="after:absolute after:inset-0 after:z-20 after:content-['']">
                           {service.title}
                         </Link>
-                      </motion.h3>
+                      </h2>
                       <p className="text-lg text-gray-500 font-medium">
                         {service.subtitle}
                       </p>
                     </div>
                     <motion.div
-                      className="w-11 h-11 rounded-full border-2 border-gray-200 flex items-center justify-center relative overflow-hidden transition-all duration-300"
+                      className="w-11 h-11 shrink-0 rounded-full border-2 border-gray-200 flex items-center justify-center relative overflow-hidden transition-all duration-300"
                       animate={{
                         rotate: hoveredService === service.id ? 135 : 0,
                         borderColor: hoveredService === service.id ? service.accentColor : '#e5e7eb',
@@ -363,7 +379,7 @@ const ServicesPage = () => {
                     className="text-sm font-mono tracking-wider transition-all duration-300 flex items-center gap-2 relative z-10"
                     style={{ color: hoveredService === service.id ? service.accentColor : '#6b7280' }}
                   >
-                    <span>Click to view details</span>
+                    <span>See {service.title.toLowerCase()} details</span>
                     <span className="transition-transform duration-300 group-hover:translate-x-1">→</span>
                   </div>
                 </motion.div>
@@ -433,17 +449,15 @@ const ServicesPage = () => {
             <p className="text-xl md:text-2xl mb-12 text-gray-300 leading-relaxed max-w-3xl mx-auto">
               Let&apos;s discuss your vision and bring it to life with our expert team and cutting-edge solutions.
             </p>
-            <motion.button
-              className="relative z-50 bg-white text-black px-8 py-3.5 sm:px-12 sm:py-4 text-lg font-semibold hover:bg-gray-100 transition-all duration-300 rounded-lg inline-flex items-center gap-3 group cursor-pointer"
-              whileHover={{ scale: 1.05 }}
-              whileTap={{ scale: 0.95 }}
-              onClick={() => window.location.assign('/contact')}
+            <Link
+              href="/contact"
+              className="relative z-50 bg-white text-black px-8 py-3.5 sm:px-12 sm:py-4 text-lg font-semibold hover:bg-gray-100 transition-transform duration-300 hover:scale-105 active:scale-95 rounded-lg inline-flex items-center gap-3 group cursor-pointer"
             >
               Get In Touch
               <svg className="w-5 h-5 group-hover:translate-x-1 transition-transform duration-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 8l4 4m0 0l-4 4m4-4H3" />
               </svg>
-            </motion.button>
+            </Link>
           </div>
         </div>
       </section>

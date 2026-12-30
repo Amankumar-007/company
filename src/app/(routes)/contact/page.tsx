@@ -1,6 +1,7 @@
 "use client"
 import { useState, useEffect, useRef } from 'react';
 import { WobbleInput, WobbleTextarea } from '@/components/ui/WobbleLine';
+import BudgetPicker, { formatBudget, type Budget, type Currency } from './BudgetPicker';
 
 // Pattern Component for Contact
 const ContactPattern = () => (
@@ -18,8 +19,8 @@ const ContactPattern = () => (
 export default function ContactForm() {
   const [isLoading, setIsLoading] = useState(true);
   const [selectedServices, setSelectedServices] = useState<string[]>([]);
-  const [selectedBudget, setSelectedBudget] = useState('');
-  const [currency, setCurrency] = useState('INR');
+  const [budget, setBudget] = useState<Budget | null>(null);
+  const [currency, setCurrency] = useState<Currency>('INR');
   const [formData, setFormData] = useState({
     name: '',
     email: '',
@@ -63,64 +64,6 @@ export default function ContactForm() {
     'Branding',
     'Mobile development'
   ];
-
-  // Budget tiers are keyed by their USD-style label (see formatBudget for what is
-  // shown per currency). INR is the main market, so it starts lower, at ₹50k.
-  const baseBudgetRanges = ['10-20k', '30-40k', '40-50k', '50-100k', '> 100k'];
-  const budgetRangesFor = (c: string) => (c === 'INR' ? ['inr-50k-1L', ...baseBudgetRanges] : baseBudgetRanges);
-  const budgetRanges = budgetRangesFor(currency);
-
-  const handleCurrencyChange = (next: string) => {
-    setCurrency(next);
-    // Don't keep a tier that doesn't exist in the new currency (e.g. the INR-only ₹50k one)
-    if (!budgetRangesFor(next).includes(selectedBudget)) setSelectedBudget('');
-  };
-
-  const formatBudget = (budgetRange: string) => {
-    if (currency === 'USD') return budgetRange + ' USD';
-    if (currency === 'INR') {
-        const ranges: Record<string, string> = {
-            'inr-50k-1L': '50k - 1L INR',
-            '10-20k': '1L - 3L INR',
-            '30-40k': '3L - 5L INR',
-            '40-50k': '5L - 10L INR',
-            '50-100k': '10L - 25L INR',
-            '> 100k': '> 25L INR'
-        };
-        return ranges[budgetRange] || budgetRange;
-    }
-    if (currency === 'EUR') {
-        const ranges: Record<string, string> = {
-            '10-20k': '9k - 18k EUR',
-            '30-40k': '27k - 37k EUR',
-            '40-50k': '37k - 46k EUR',
-            '50-100k': '46k - 92k EUR',
-            '> 100k': '> 92k EUR'
-        };
-        return ranges[budgetRange] || budgetRange;
-    }
-    if (currency === 'GBP') {
-        const ranges: Record<string, string> = {
-            '10-20k': '8k - 16k GBP',
-            '30-40k': '24k - 32k GBP',
-            '40-50k': '32k - 40k GBP',
-            '50-100k': '40k - 80k GBP',
-            '> 100k': '> 80k GBP'
-        };
-        return ranges[budgetRange] || budgetRange;
-    }
-    if (currency === 'AUD') {
-        const ranges: Record<string, string> = {
-            '10-20k': '15k - 30k AUD',
-            '30-40k': '45k - 60k AUD',
-            '40-50k': '60k - 75k AUD',
-            '50-100k': '75k - 150k AUD',
-            '> 100k': '> 150k AUD'
-        };
-        return ranges[budgetRange] || budgetRange;
-    }
-    return budgetRange;
-  };
 
   const toggleService = (service: string) => {
     setSelectedServices(prev =>
@@ -253,7 +196,7 @@ export default function ContactForm() {
       const formDataToSend = {
         ...formData,
         services: selectedServices,
-        budget: formatBudget(selectedBudget),
+        budget: formatBudget(budget, currency),
         currency: currency,
         attachments,
         website: trap
@@ -275,7 +218,7 @@ export default function ContactForm() {
         // Reset form
         setFormData({ name: '', email: '', projectDescription: '' });
         setSelectedServices([]);
-        setSelectedBudget('');
+        setBudget(null);
         setUploadedFiles([]);
         setFiles([]);
       } else {
@@ -321,7 +264,7 @@ export default function ContactForm() {
                   key={service}
                   type="button"
                   onClick={() => toggleService(service)}
-                  className={`px-6 py-3 rounded-full border-2 transition-all duration-300 ease-in-out transform hover:scale-105 ${
+                  className={`px-6 py-3 rounded-full border-2 transition-colors duration-300 jelly ${
                     selectedServices.includes(service)
                       ? 'bg-black text-white border-black shadow-lg'
                       : 'bg-white text-black border-gray-300 hover:border-gray-400 hover:shadow-md'
@@ -389,40 +332,7 @@ export default function ContactForm() {
             />
           </div>
 
-          {/* Budget Selection */}
-          <div>
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between mb-6">
-              <h2 className="text-xl font-medium">Project budget</h2>
-              <select
-                aria-label="Currency"
-                value={currency}
-                onChange={(e) => handleCurrencyChange(e.target.value)}
-                className="mt-2 sm:mt-0 px-4 py-2 border-2 border-gray-300 rounded-lg focus:border-black focus:outline-none bg-white text-lg font-medium"
-              >
-                <option value="INR">INR (₹)</option>
-                <option value="USD">USD ($)</option>
-                <option value="EUR">EUR (€)</option>
-                <option value="GBP">GBP (£)</option>
-                <option value="AUD">AUD (A$)</option>
-              </select>
-            </div>
-            <div className="flex flex-wrap gap-4 mb-8">
-              {budgetRanges.map((budget) => (
-                <button
-                  key={budget}
-                  type="button"
-                  onClick={() => setSelectedBudget(budget)}
-                  className={`px-6 py-3 rounded-full border-2 transition-all duration-300 ease-in-out transform hover:scale-105 ${
-                    selectedBudget === budget
-                      ? 'bg-black text-white border-black shadow-lg'
-                      : 'bg-white text-black border-gray-300 hover:border-gray-400 hover:shadow-md'
-                  }`}
-                >
-                  {formatBudget(budget)}
-                </button>
-              ))}
-            </div>
-          </div>
+          <BudgetPicker currency={currency} onCurrencyChange={setCurrency} value={budget} onChange={setBudget} />
 
           {/* File Attachment */}
           <div>
@@ -574,7 +484,7 @@ export default function ContactForm() {
             <button
               type="submit"
               disabled={isSubmitting}
-              className={`relative px-12 py-4 bg-black text-white rounded-full text-lg overflow-hidden transition-all duration-300 ease-in-out transform hover:scale-105 hover:shadow-2xl ${
+              className={`relative px-12 py-4 bg-black text-white rounded-full text-lg overflow-hidden transition-all duration-300 ease-in-out jelly hover:shadow-2xl ${
                 isSubmitting ? 'opacity-75 cursor-not-allowed' : ''
               }`}
               onMouseEnter={() => setIsHovered(true)}

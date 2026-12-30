@@ -1,5 +1,5 @@
 'use client';
-import React, { useEffect, useRef, useState, createContext, useContext } from 'react'
+import React, { useEffect, useRef, useState, createContext, useContext, useCallback, useMemo } from 'react'
 import gsap from 'gsap';
 import { useIsAdmin } from '@/lib/admin/useIsAdmin';
 import { usePathname } from 'next/navigation';
@@ -33,7 +33,7 @@ export const CursorProvider = ({ children }) => {
         showIcon: false
     });
 
-    const setCursorHover = (isHovering, text = '', size = 60, backgroundColor = '#ec4e39', icon = null) => {
+    const setCursorHover = useCallback((isHovering, text = '', size = 60, backgroundColor = '#ec4e39', icon = null) => {
         if (isAdmin) return;
         setCursorState({
             isHovering,
@@ -43,10 +43,12 @@ export const CursorProvider = ({ children }) => {
             backgroundColor: isHovering ? backgroundColor : '#ec4e39',
             showIcon: isHovering && icon !== null
         });
-    };
+    }, [isAdmin]);
+    // Stable value: a new one would re-render everything that uses the cursor
+    const value = useMemo(() => ({ setCursorHover }), [setCursorHover]);
 
     return (
-        <CursorContext.Provider value={{ setCursorHover }}>
+        <CursorContext.Provider value={value}>
             {children}
             {!isAdmin && <Cursor state={cursorState} />}
         </CursorContext.Provider>
@@ -123,36 +125,38 @@ export default function Cursor({ state }) {
         }
 
         let hasMoved = false;
+        let x = null, y = null;
+
+        // Follows the mouse, then stops until it moves again
+        const animate = () => {
+            const target = mouse.current;
+            const at = delayedMouse.current;
+            const next = { x: lerp(at.x, target.x, 0.12), y: lerp(at.y, target.y, 0.12) };
+            const settled = Math.abs(target.x - next.x) + Math.abs(target.y - next.y) < 0.2;
+            delayedMouse.current = settled ? { ...target } : next;
+            x(delayedMouse.current.x);
+            y(delayedMouse.current.y);
+            rafId.current = settled ? null : window.requestAnimationFrame(animate);
+        };
         const manageMouseMove = (e) => {
             mouse.current = { x: e.clientX, y: e.clientY };
-            if (!hasMoved && cursor.current) {
+            if (!cursor.current) return;
+            if (!hasMoved) {
                 hasMoved = true;
+                x = gsap.quickSetter(cursor.current, 'x', 'px');
+                y = gsap.quickSetter(cursor.current, 'y', 'px');
                 delayedMouse.current = { ...mouse.current };
                 gsap.set(cursor.current, { opacity: 1 });
             }
+            if (!rafId.current) rafId.current = window.requestAnimationFrame(animate);
         };
 
-        const animate = () => {
-            delayedMouse.current = {
-                x: lerp(delayedMouse.current.x, mouse.current.x, 0.12),
-                y: lerp(delayedMouse.current.y, mouse.current.y, 0.12)
-            };
-            gsap.set(cursor.current, { 
-                x: delayedMouse.current.x, 
-                y: delayedMouse.current.y,
-                xPercent: -50, 
-                yPercent: -50,
-                force3D: true
-            });
-            rafId.current = window.requestAnimationFrame(animate);
-        };
-        
         window.addEventListener('mousemove', manageMouseMove, { passive: true });
-        rafId.current = window.requestAnimationFrame(animate);
 
         return () => {
             window.removeEventListener('mousemove', manageMouseMove);
             window.cancelAnimationFrame(rafId.current);
+            rafId.current = null;
         };
     }, [isMobileDevice])
 

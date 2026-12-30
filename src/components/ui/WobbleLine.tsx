@@ -7,9 +7,12 @@ interface WobbleLineProps {
   isError?: boolean;
   onRegisterTrigger?: (trigger: (clickRatio?: number) => void) => void;
   className?: string;
+  /** Text-colour classes for the line, instead of the form-field greys */
+  colorClassName?: string;
+  strokeWidth?: number;
 }
 
-export function WobbleLine({ isFocused, isError = false, onRegisterTrigger, className = '' }: WobbleLineProps) {
+export function WobbleLine({ isFocused, isError = false, onRegisterTrigger, className = '', colorClassName, strokeWidth }: WobbleLineProps) {
   const pathRef = useRef<SVGPathElement>(null);
   const rafRef = useRef<number | null>(null);
 
@@ -125,7 +128,9 @@ export function WobbleLine({ isFocused, isError = false, onRegisterTrigger, clas
         viewBox="0 0 1000 32"
         preserveAspectRatio="none"
         className={`w-full h-full overflow-visible transition-colors duration-200 ${
-          isError
+          colorClassName
+            ? colorClassName
+            : isError
             ? 'text-red-500'
             : isFocused
             ? 'text-black'
@@ -136,7 +141,7 @@ export function WobbleLine({ isFocused, isError = false, onRegisterTrigger, clas
           ref={pathRef}
           d={flatPath}
           stroke="currentColor"
-          strokeWidth={isFocused || isError ? 2.5 : 2}
+          strokeWidth={strokeWidth ?? (isFocused || isError ? 2.5 : 2)}
           strokeLinecap="round"
           strokeLinejoin="round"
           fill="none"

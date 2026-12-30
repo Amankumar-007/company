@@ -1,0 +1,24 @@
+@reference "../../app/globals.css";
+
+/* The site on a computer, bleeding off the panel, with the phone in front */
+.case-shots {
+  @apply relative px-4 pt-4 sm:px-12 lg:px-16;
+}
+.case-desktop,
+.case-phone {
+  @apply relative overflow-hidden bg-[#09090B];
+  transition: translate 0.8s cubic-bezier(0.34, 1.6, 0.5, 1), rotate 0.8s cubic-bezier(0.34, 1.6, 0.5, 1);
+}
+.case-desktop {
+  @apply aspect-[16/10] rounded-t-xl sm:rounded-t-2xl;
+  margin-bottom: -1px;
+  box-shadow: 0 20px 60px rgb(0 0 0 / 0.22);
+}
+.case-phone {
+  @apply absolute bottom-[-8%] right-[7%] w-[26%] max-w-[17rem] rounded-[1.1rem] border-[3px] border-[#09090B] sm:rounded-[2rem] sm:border-[6px] lg:rounded-[2.6rem] lg:border-8;
+  aspect-ratio: 9 / 18.5;
+  box-shadow: 0 20px 50px rgb(0 0 0 / 0.35);
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .case-shots:hover .case-phone { translate: 0 -28px; rotate: 3deg; }
+}

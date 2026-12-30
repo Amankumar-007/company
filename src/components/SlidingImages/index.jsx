@@ -88,7 +88,7 @@ export default function index() {
                                     <Image 
                                     fill={true}
                                     sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
-                                    alt={"image"}
+                                    alt=""
                                     src={`/images/${project.src}`}/>
                                 </div>
                             </div>
@@ -109,7 +109,7 @@ export default function index() {
                                     <Image 
                                     fill={true}
                                     sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
-                                    alt={"image"}
+                                    alt=""
                                     src={`/images/${project.src}`}/>
                                 </div>
                             </div>

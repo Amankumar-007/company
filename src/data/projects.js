@@ -2,6 +2,7 @@ export const projects = [
   {
     id: 1,
     slug: "tomatoai",
+    seoDescription: "How Twofloww built TomatoAI, a hub of AI tools for content creation, prompt writing, image generation and workflow automation.",
     title: "TomatoAI",
     subtitle: "AI TOOLS & PRODUCTIVITY PLATFORM",
     status: "LIVE PROJECT",
@@ -111,6 +112,7 @@ export const projects = [
   {
     id: 2,
     slug: "awasdhara",
+    seoDescription: "How Twofloww built Awasdhara, a real estate platform connecting buyers, investors and developers with residential and commercial plots across India.",
     title: "Awasdhara",
     subtitle: "LUXURY PLOTTED REAL ESTATE PLATFORM",
     status: "LIVE PROJECT",
@@ -220,6 +222,7 @@ export const projects = [
   {
     id: 3,
     slug: "snippetsx",
+    seoDescription: "How Twofloww built SnippetsX, a real-time code sharing workspace for technical interviews, pair programming and rapid prototyping.",
     title: "SnippetsX",
     subtitle: "REAL-TIME CODE SHARING WORKSPACE",
     status: "LIVE PROJECT",
@@ -329,6 +332,7 @@ export const projects = [
   {
     id: 4,
     slug: "shockme",
+    seoDescription: "How Twofloww built ShockMe, a streaming discovery platform with a mood finder, upcoming movie trailers and personal watchlists.",
     title: "ShockMe (Plotmint)",
     subtitle: "ENTERTAINMENT & MOVIE STREAMING PLATFORM",
     status: "LIVE PROJECT",
@@ -437,6 +441,7 @@ export const projects = [
   {
     id: 5,
     slug: "icbrwellness",
+    seoDescription: "How Twofloww built ICBR Wellness, a healthcare platform for home visits, clinic appointments and telemedicine across Ayurveda, physiotherapy and more.",
     title: "ICBR Wellness",
     subtitle: "HOLISTIC HEALTHCARE & TELEMEDICINE ECOSYSTEM",
     status: "LIVE PROJECT",
@@ -545,6 +550,7 @@ export const projects = [
   {
     id: 6,
     slug: "getbeds",
+    seoDescription: "How Twofloww built GetBeds, a platform for finding ICU and hospital beds in real time, comparing surgery packages and booking doctor appointments.",
     title: "GetBeds",
     subtitle: "REAL-TIME HOSPITAL BED & SURGERY BOOKING PLATFORM",
     status: "LIVE PROJECT",
@@ -653,6 +659,7 @@ export const projects = [
   {
     id: 7,
     slug: "gamersground",
+    seoDescription: "How Twofloww built GamersGround, a classifieds platform where players buy and sell gaming accounts directly, with live chat and account checks.",
     title: "GamersGround",
     subtitle: "P2P GAMING ACCOUNT CLASSIFIEDS & SECURE MARKETPLACE",
     status: "LIVE PROJECT",

@@ -7,7 +7,7 @@ const BASE_URL = 'https://www.twofloww.in';
 export const metadata: Metadata = {
   title: 'Web Development, App & SEO Services in India',
   description:
-    'Twofloww offers web development, mobile app development, ecommerce, UI/UX design, SEO and digital marketing services from Noida, India. 50+ projects. Free consultation.',
+    'Web development, mobile apps, ecommerce, UI/UX design, SEO, digital marketing and video editing from Twofloww in Noida, India. Free consultation.',
   alternates: { canonical: `${BASE_URL}/services` },
   openGraph: {
     type: 'website',

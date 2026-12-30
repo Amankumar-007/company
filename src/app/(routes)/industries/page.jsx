@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { listPageSchema } from '@/lib/listSchema';
 import { getAllIndustries } from '@/data/industries';
 
 const BASE_URL = 'https://www.twofloww.in';
@@ -50,6 +51,7 @@ export default function IndustriesPage() {
 
   return (
     <main className="min-h-screen bg-white pt-24 md:pt-16 pb-16 px-6">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(listPageSchema('Industries', '/industries', industries.map((i) => ({ name: i.name ?? i.title, path: `/industries/${i.slug}` })))) }} />
       <div className="max-w-6xl mx-auto">
         <div className="mb-16 max-w-2xl">
           <h1 className="text-5xl font-bold mb-6">Industries We Build For</h1>

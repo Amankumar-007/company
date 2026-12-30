@@ -1,0 +1,41 @@
+@reference "../../app/globals.css";
+
+.timeline {
+  @apply mt-12 grid gap-8 lg:mt-16 lg:gap-5;
+}
+.timeline > li > ul {
+  @apply mt-3 space-y-1.5 text-zinc-700 lg:mt-0 lg:self-center;
+}
+.timeline-bar {
+  @apply flex flex-wrap items-baseline justify-between gap-x-4 rounded-2xl px-6 py-5;
+}
+@media (min-width: 1024px) {
+  /* one column per week; tasks sit beside the bar, on the side with room */
+  .timeline > li {
+    @apply grid gap-x-5;
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+  }
+  .timeline-bar {
+    @apply min-h-[6.5rem] flex-col flex-nowrap items-start justify-center px-4;
+    grid-row: 1;
+    grid-column: var(--from) / span var(--span);
+  }
+  .timeline > li > ul {
+    grid-row: 1;
+    grid-column: calc(var(--from) + var(--span)) / span 3;
+  }
+  .timeline > li:nth-child(n + 4) > ul {
+    @apply text-right;
+    grid-column: calc(var(--from) - 3) / span 3;
+  }
+  .timeline > li:nth-child(3) > ul {
+    grid-column: 7 / span 2;
+  }
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .timeline-bar {
+    transform-origin: 0 50%;
+    transition: scale 0.6s cubic-bezier(0.34, 1.9, 0.5, 1);
+  }
+  .timeline > li:hover .timeline-bar { scale: 1.04 0.96; }
+}

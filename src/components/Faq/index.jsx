@@ -1,60 +1,11 @@
 'use client';
 
 import React, { useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion } from 'framer-motion';
 import { Plus, Minus, Search, HelpCircle, ArrowRight, MessageCircle } from 'lucide-react';
+import { faqs as defaultFaqData } from '@/data/faqs';
 import { openConsultModal } from '@/components/ConsultModal';
 
-const defaultFaqData = [
-  {
-    id: 1,
-    category: "Pricing & Cost",
-    question: "How much does website development cost in Delhi NCR?",
-    answer: "Website development cost in Delhi NCR depends on project complexity. A standard business website starts from ₹25,000, custom web applications range from ₹50,000 to ₹2,00,000, and full-scale e-commerce or on-demand platforms cost ₹2,00,000 to ₹10,00,000+. We provide free consultations and itemized cost proposals with zero hidden fees.",
-  },
-  {
-    id: 2,
-    category: "Timeline",
-    question: "How long does it take to build a custom website or web app?",
-    answer: "A high-converting business website typically takes 2–4 weeks. Custom web applications and e-commerce stores take 6–12 weeks. On-demand platforms (food delivery, real estate portals) take 8–16 weeks. We use agile 2-week development sprints so you can review live progress continuous milestone demos.",
-  },
-  {
-    id: 3,
-    category: "Mobile Apps",
-    question: "Do you develop food delivery, real estate, and live consultation apps?",
-    answer: "Yes! TwoFloww specializes in full-stack on-demand mobile apps (Zomato-like food delivery, real estate listing platforms, WebRTC consultation tools, and SaaS platforms). We deliver complete ecosystems including iOS & Android client apps, driver/vendor panels, and admin control dashboards.",
-  },
-  {
-    id: 4,
-    category: "SEO & Traffic",
-    question: "Do you provide organic SEO services to boost rankings in Delhi NCR?",
-    answer: "Absolutely. Every site we build is engineered with technical SEO best practices (JSON-LD schemas, Core Web Vitals <90ms, semantic HTML5). We also provide ongoing white-hat local SEO, keyword ranking campaigns, backlink acquisition, and content marketing to drive consistent organic leads.",
-  },
-  {
-    id: 5,
-    category: "Tech Stack",
-    question: "Which technologies does TwoFloww use for modern web applications?",
-    answer: "We build using production-grade modern frameworks: Next.js, React.js, Node.js, TypeScript, Tailwind CSS, MongoDB, PostgreSQL, and GraphQL. For mobile apps, we utilize React Native and Flutter for fast, native 60fps performance across iOS and Android.",
-  },
-  {
-    id: 6,
-    category: "Coverage",
-    question: "Which locations and regions does TwoFloww serve?",
-    answer: "Our core engineering studio is located in Noida (Delhi NCR), serving clients across Delhi, Noida, Gurgaon, Faridabad, Ghaziabad, Mumbai, Bangalore, and Hyderabad. We also work with international startups and enterprises across the USA, UK, UAE, Canada, and Australia.",
-  },
-  {
-    id: 7,
-    category: "Mobile Apps",
-    question: "Do you build native mobile apps for both Apple iOS and Android?",
-    answer: "Yes! We develop native iOS (Swift) and Android (Kotlin) apps, as well as cross-platform solutions using React Native and Flutter. We manage the entire lifecycle from UI/UX wireframing to App Store and Google Play Store submission & approval.",
-  },
-  {
-    id: 8,
-    category: "Support",
-    question: "Do you provide post-launch maintenance, bug fixes, and support?",
-    answer: "Yes! Every project includes 3 months of complimentary post-launch support covering bug resolution, performance monitoring, security updates, and server setup. We also offer affordable monthly retainer plans for ongoing feature enhancements and 24/7 uptime monitoring.",
-  },
-];
 
 const categories = ["All", "Pricing & Cost", "Timeline", "Mobile Apps", "SEO & Traffic", "Tech Stack", "Support"];
 
@@ -181,6 +132,7 @@ const FAQ = ({ customFaqs = null, title = "Frequently Asked Questions", subtitle
                 >
                   <button
                     onClick={() => toggleAccordion(faq.id)}
+                    aria-expanded={isOpen}
                     className="w-full p-6 sm:p-7 flex items-center justify-between gap-4 text-left cursor-pointer group"
                   >
                     <div className="flex items-center gap-4">
@@ -204,20 +156,17 @@ const FAQ = ({ customFaqs = null, title = "Frequently Asked Questions", subtitle
                     </div>
                   </button>
 
-                  <AnimatePresence initial={false}>
-                    {isOpen && (
-                      <motion.div
-                        initial={{ opacity: 0, height: 0 }}
-                        animate={{ opacity: 1, height: 'auto' }}
-                        exit={{ opacity: 0, height: 0 }}
-                        transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
-                      >
-                        <div className="px-6 pb-7 sm:px-7 sm:pb-8 pt-0 pl-18 sm:pl-19 text-gray-600 text-sm sm:text-base leading-relaxed border-t border-gray-100/80 mt-2">
-                          {faq.answer}
-                        </div>
-                      </motion.div>
-                    )}
-                  </AnimatePresence>
+                  {/* Closed answers stay in the page so search engines can read them */}
+                  <div
+                    inert={!isOpen}
+                    className={`grid transition-[grid-template-rows,opacity] duration-300 ease-out ${isOpen ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0'}`}
+                  >
+                    <div className="overflow-hidden">
+                      <div className="px-6 pb-7 sm:px-7 sm:pb-8 pt-0 pl-18 sm:pl-19 text-gray-600 text-sm sm:text-base leading-relaxed border-t border-gray-100/80 mt-2">
+                        {faq.answer}
+                      </div>
+                    </div>
+                  </div>
                 </motion.div>
               );
             })
@@ -232,7 +181,7 @@ const FAQ = ({ customFaqs = null, title = "Frequently Asked Questions", subtitle
 
         {/* Interactive FAQ CTA Banner */}
         <div className="bg-[#0B0D17] rounded-[2.5rem] p-8 sm:p-12 text-white flex flex-col sm:flex-row items-center justify-between gap-6 relative overflow-hidden shadow-2xl">
-          <div className="absolute top-0 right-0 w-[300px] h-[300px] bg-[#DE5D26]/15 rounded-full blur-[100px] pointer-events-none" />
+          <div className="absolute top-0 right-0 w-[300px] h-[300px] scale-150 bg-[radial-gradient(closest-side,color-mix(in_srgb,#DE5D26_15%,transparent),transparent)] pointer-events-none" />
 
           <div className="relative z-10 text-center sm:text-left">
             <span className="text-[10px] font-bold uppercase tracking-[0.25em] text-[#C3F53C] block mb-2">

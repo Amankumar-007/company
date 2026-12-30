@@ -10,6 +10,7 @@ import Magnetic from '../../common/Magnetic';
 import styles from './style.module.scss';
 import MobileMenu from './MobileMenu';
 import { solutionsData } from '@/data/solutions';
+import { useScrolledPast } from '@/lib/useScrolledPast';
 import { useIsAdmin } from '@/lib/admin/useIsAdmin';
 
 const navItems = [
@@ -17,6 +18,7 @@ const navItems = [
   { title: 'Solutions', href: '/solutions', hasMegaMenu: true },
   { title: 'Projects', href: '/projects' },
   { title: 'Case Studies', href: '/case-studies' },
+  { title: 'Reels', href: '/reels' },
   { title: 'Blog', href: '/blog' },
   { title: 'About', href: '/about' },
   { title: 'Contact', href: '/contact' },
@@ -66,19 +68,8 @@ export default function Header() {
     return () => document.removeEventListener('click', handleClickOutside);
   }, []);
 
-  const [isScrolled, setIsScrolled] = useState(false);
-
   // Shrink navbar on scroll
-  useEffect(() => {
-    const handleScroll = () => {
-      const scrollY = window.scrollY || document.documentElement.scrollTop;
-      setIsScrolled(scrollY > 25);
-    };
-
-    handleScroll();
-    window.addEventListener('scroll', handleScroll, { passive: true });
-    return () => window.removeEventListener('scroll', handleScroll);
-  }, []);
+  const isScrolled = useScrolledPast(25);
 
   // GSAP entrance animation — homepage only, after preloader exits
   useEffect(() => {

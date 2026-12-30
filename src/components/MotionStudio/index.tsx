@@ -46,7 +46,7 @@ export default function MotionStudio({ showServiceLink = true }: { showServiceLi
   const clip = clips[active];
 
   const paint = useCallback((time: number, duration: number) => {
-    if (headRef.current) headRef.current.style.left = `${Math.min(100, (time / duration) * 100)}%`;
+    if (headRef.current) headRef.current.style.transform = `translateX(${Math.min(100, (time / duration) * 100)}%)`;
     if (codeRef.current) codeRef.current.textContent = timecode(time);
     if (scrubRef.current) scrubRef.current.value = String(time);
   }, []);
@@ -233,7 +233,7 @@ export default function MotionStudio({ showServiceLink = true }: { showServiceLi
               {playing ? <Pause className="h-5 w-5 fill-current" /> : <Play className="ml-0.5 h-5 w-5 fill-current" />}
             </button>
             <span className="font-mono text-sm tabular-nums text-zinc-300">
-              <span ref={codeRef} className="text-[#C3F53C]">00:00:00</span> / {timecode(clip.duration)}
+              <span ref={codeRef} className="inline-block w-[8ch] text-[#C3F53C] [contain:strict] h-5 align-bottom leading-5">00:00:00</span> / {timecode(clip.duration)}
             </span>
             <span className="ml-auto hidden font-mono text-xs text-zinc-400 sm:inline">{clip.size} · {FPS} fps</span>
             <button
@@ -272,7 +272,9 @@ export default function MotionStudio({ showServiceLink = true }: { showServiceLi
                   ))}
                 </div>
               ))}
-              <div ref={headRef} aria-hidden="true" className="pointer-events-none absolute bottom-0 top-0 w-0.5 bg-white" style={{ left: 0 }}>
+              {/* As wide as the timeline, so moving it by a percentage needs no layout work */}
+              <div ref={headRef} aria-hidden="true" className="pointer-events-none absolute inset-0 will-change-transform">
+                <span className="absolute bottom-0 left-0 top-0 w-0.5 bg-white" />
                 <span className="absolute -left-[5px] top-0 h-3 w-3 rounded-b-full rounded-t-sm bg-white" />
               </div>
               <input

@@ -4,6 +4,8 @@ import React, { useState, useRef } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { useInView, motion } from 'framer-motion';
+import RiseWords from '@/components/ui/RiseWords';
+import WhyChooseUs from './WhyChooseUs';
 import { Zap, Globe, BarChart3, Star } from 'lucide-react';
 
 const disciplines = [
@@ -29,53 +31,6 @@ const disciplines = [
   }
 ];
 
-const whyUs = [
-  {
-    title: 'Agile Development Process',
-    desc: 'Sprints, transparent milestones, and weekly updates so you always know where your project stands.',
-  },
-  {
-    title: 'SEO-First Architecture',
-    desc: 'Every website and app we build is engineered for speed, Core Web Vitals, and search engine visibility from day one.',
-  },
-  {
-    title: 'End-to-End Expertise',
-    desc: 'From UI/UX design and frontend development to backend APIs, DevOps, and digital marketing — one team for everything.',
-  },
-  {
-    title: 'Free First Wireframe',
-    desc: 'We offer a complimentary wireframe and consultation so you can see our quality before committing a single rupee.',
-  },
-  {
-    title: 'Post-Launch Support',
-    desc: '3 months of free maintenance and bug fixes after launch. We are committed to your long-term success.',
-  },
-];
-
-const industries = [
-  'E-commerce & Retail',
-  'Food & Restaurant',
-  'Healthcare & Fitness',
-  'Logistics & Transport',
-  'Education & EdTech',
-  'Real Estate',
-  'Finance & FinTech',
-  'Hospitality & Travel',
-];
-
-const cities = [
-  'Delhi',
-  'Noida',
-  'Gurgaon',
-  'Faridabad',
-  'Ghaziabad',
-  'Mumbai',
-  'Bangalore',
-  'Hyderabad',
-  'Chennai',
-  'Pune',
-];
-
 const fadeInUp = {
   hidden: { opacity: 0, y: 30 },
   visible: { opacity: 1, y: 0, transition: { duration: 0.6, ease: [0.22, 1, 0.36, 1] } }
@@ -89,21 +44,8 @@ const staggerContainer = {
   }
 };
 
-const slideUpText = {
-  initial: { y: "100%" },
-  open: (i) => ({
-    y: "0%",
-    transition: { duration: 0.5, delay: 0.009 * i, ease: [0.25, 1, 0.5, 1] }
-  }),
-  closed: {
-    y: "100%",
-    transition: { duration: 0.5 }
-  }
-};
-
 export default function HomeSeoSection() {
   const [bentoIndex, setBentoIndex] = useState(0);
-  const [openReason, setOpenReason] = useState(0);
 
   // Scroll triggers for text animations
   const disciplinesRef = useRef(null);
@@ -111,9 +53,6 @@ export default function HomeSeoSection() {
 
   const aboutRef = useRef(null);
   const isAboutInView = useInView(aboutRef, { once: true, margin: "-10%" });
-
-  const whyRef = useRef(null);
-  const isWhyInView = useInView(whyRef, { once: true, margin: "-10%" });
 
   // Monitor mobile scroll position on bento slider to auto-update pagination dots
   const handleBentoScroll = (e) => {
@@ -163,36 +102,14 @@ export default function HomeSeoSection() {
         aria-label="Core capabilities of TwoFloww"
       >
         <div className="max-w-7xl mx-auto px-6 lg:px-8">
-          <div ref={disciplinesRef} className="max-w-3xl mb-20">
+          <div ref={disciplinesRef} data-seen={isDisciplinesInView || undefined} className="max-w-3xl mb-20">
             <p className="text-orange-500 font-mono text-sm tracking-[0.2em] uppercase mb-6">
               Our Disciplines
             </p>
             <h2 className="text-3xl lg:text-5xl font-normal text-white leading-tight tracking-tight flex flex-wrap">
-              {"We don't just build.".split(" ").map((word, i) => (
-                <span key={i} className="relative overflow-hidden inline-flex mr-2 lg:mr-3">
-                  <motion.span
-                    custom={i}
-                    variants={slideUpText}
-                    initial="initial"
-                    animate={isDisciplinesInView ? "open" : "closed"}
-                  >
-                    {word}
-                  </motion.span>
-                </span>
-              ))}
+              <RiseWords text="We don't just build." className="mr-2 lg:mr-3" />
               <br className="w-full" />
-              {"We architect digital dominance.".split(" ").map((word, i) => (
-                <span key={i} className="relative overflow-hidden inline-flex mr-2 lg:mr-3 text-gray-500">
-                  <motion.span
-                    custom={i + 4}
-                    variants={slideUpText}
-                    initial="initial"
-                    animate={isDisciplinesInView ? "open" : "closed"}
-                  >
-                    {word}
-                  </motion.span>
-                </span>
-              ))}
+              <RiseWords text="We architect digital dominance." start={4} className="mr-2 lg:mr-3 text-gray-500" />
             </h2>
           </div>
 
@@ -262,59 +179,26 @@ export default function HomeSeoSection() {
       >
         <div className="max-w-7xl mx-auto px-6 lg:px-8">
           {/* Header */}
-          <div ref={aboutRef} className="text-center max-w-4xl mx-auto mb-12 lg:mb-20">
+          <div ref={aboutRef} data-seen={isAboutInView || undefined} className="text-center max-w-4xl mx-auto mb-12 lg:mb-20">
             <div className="inline-flex items-center gap-3 mb-6 text-sm font-bold tracking-widest uppercase text-gray-900">
               <span className="w-2 h-2 rounded-full bg-black"></span>
               About Us
             </div>
             
             <h2 className="text-2xl md:text-3xl lg:text-4xl xl:text-5xl font-medium text-gray-900 leading-tight tracking-tight flex flex-wrap justify-center">
-              {"A premier digital agency dedicated to building".split(" ").map((word, i) => (
-                <span key={i} className="relative overflow-hidden inline-flex mr-1.5 lg:mr-2">
-                  <motion.span
-                    custom={i}
-                    variants={slideUpText}
-                    initial="initial"
-                    animate={isAboutInView ? "open" : "closed"}
-                  >
-                    {word}
-                  </motion.span>
-                </span>
-              ))}
+              <RiseWords text="A premier digital agency dedicated to building" className="mr-1.5 lg:mr-2" />
               
               <span className="inline-flex items-center justify-center w-8 h-8 lg:w-12 lg:h-12 rounded-full bg-blue-500 text-white mx-2 align-middle shadow-xl shadow-blue-500/20 transform hover:scale-110 transition-transform">
                 <Globe className="w-4 h-4 lg:w-6 lg:h-6" />
               </span>
               
-              {"high-performance and".split(" ").map((word, i) => (
-                <span key={i} className="relative overflow-hidden inline-flex mr-1.5 lg:mr-2">
-                  <motion.span
-                    custom={i + 6}
-                    variants={slideUpText}
-                    initial="initial"
-                    animate={isAboutInView ? "open" : "closed"}
-                  >
-                    {word}
-                  </motion.span>
-                </span>
-              ))}
+              <RiseWords text="high-performance and" start={6} className="mr-1.5 lg:mr-2" />
               
               <span className="inline-flex items-center justify-center w-8 h-8 lg:w-12 lg:h-12 rounded-full bg-[#c3f53c] text-black mx-2 align-middle shadow-xl shadow-[#c3f53c]/20 transform hover:scale-110 transition-transform">
                 <Zap className="w-4 h-4 lg:w-6 lg:h-6" />
               </span>
               
-              {"scalable solutions.".split(" ").map((word, i) => (
-                <span key={i} className="relative overflow-hidden inline-flex mr-1.5 lg:mr-2">
-                  <motion.span
-                    custom={i + 9}
-                    variants={slideUpText}
-                    initial="initial"
-                    animate={isAboutInView ? "open" : "closed"}
-                  >
-                    {word}
-                  </motion.span>
-                </span>
-              ))}
+              <RiseWords text="scalable solutions." start={9} className="mr-1.5 lg:mr-2" />
             </h2>
           </div>
 
@@ -457,183 +341,7 @@ export default function HomeSeoSection() {
         </div>
       </section>
 
-      {/* ── Why Choose TwoFloww ────────────────────────────────── */}
-      <section
-        className="py-16 lg:py-20 bg-white overflow-x-hidden"
-        aria-label="Why choose TwoFloww as your web development partner"
-      >
-        <div className="max-w-7xl mx-auto px-6 lg:px-8">
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 items-start">
-            {/* Left column */}
-            <div ref={whyRef}>
-              <h2 className="text-3xl lg:text-5xl font-bold text-gray-900 mb-6 leading-tight flex flex-wrap">
-                {"Why Businesses in Delhi NCR Choose TwoFloww as Their Digital Partner".split(" ").map((word, i) => (
-                  <span key={i} className="relative overflow-hidden inline-flex mr-1.5 lg:mr-2">
-                    <motion.span
-                      custom={i}
-                      variants={slideUpText}
-                      initial="initial"
-                      animate={isWhyInView ? "open" : "closed"}
-                    >
-                      {word}
-                    </motion.span>
-                  </span>
-                ))}
-              </h2>
-              
-              {/* Paragraphs animate as one block — per-word spans bloated the markup */}
-              <motion.p
-                className="text-lg text-gray-600 mb-8 leading-relaxed"
-                initial={{ opacity: 0, y: 16 }}
-                animate={isWhyInView ? { opacity: 1, y: 0 } : { opacity: 0, y: 16 }}
-                transition={{ duration: 0.6, delay: 0.2, ease: [0.25, 1, 0.5, 1] }}
-              >
-                We are not just another web development company in Delhi NCR. TwoFloww is a results-driven digital agency that blends technical excellence with business strategy to deliver measurable outcomes — faster time-to-market, higher search rankings, and better ROI.
-              </motion.p>
-              
-              {/* Interactive Accordion for reasons (saves space on mobile and looks high-end) */}
-              <div className="space-y-4 lg:space-y-5">
-                {whyUs.map((item, i) => {
-                  const isOpen = openReason === i;
-                  return (
-                    <div 
-                      key={item.title} 
-                      className="border-b border-neutral-100 pb-4 last:border-0 transition-all duration-300"
-                    >
-                      <button
-                        onClick={() => setOpenReason(isOpen ? -1 : i)}
-                        className="flex justify-between items-center w-full text-left font-semibold text-gray-900 text-lg py-2 focus:outline-none"
-                      >
-                        <span className="flex items-center gap-4">
-                          <span className={`w-7 h-7 rounded-full text-white text-xs flex items-center justify-center flex-shrink-0 font-bold transition-colors duration-300 ${
-                            isOpen ? 'bg-orange-500' : 'bg-neutral-800'
-                          }`}>
-                            {i + 1}
-                          </span>
-                          <span className={`${isOpen ? 'text-orange-500' : 'text-gray-900'} transition-colors duration-300`}>
-                            {item.title}
-                          </span>
-                        </span>
-                        <span className={`text-xl font-light transform transition-transform duration-300 ${isOpen ? 'rotate-180' : ''}`}>
-                          {isOpen ? '−' : '+'}
-                        </span>
-                      </button>
-                      
-                      <div className={`transition-[max-height,opacity] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] overflow-hidden ${
-                        isOpen ? 'max-h-[140px] opacity-100 mt-2 pl-11' : 'max-h-0 opacity-0 mt-0 pl-11'
-                      }`}>
-                        <p className="text-gray-600 text-sm md:text-base leading-relaxed font-light">
-                          {item.desc}
-                        </p>
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-
-              <div className="mt-10 flex flex-wrap gap-4">
-                <Link
-                  href="/contact"
-                  className="inline-block px-8 py-4 bg-black text-white font-semibold rounded-full hover:bg-[#4169E1] transition-colors duration-300"
-                >
-                  Get a Free Quote
-                </Link>
-                <Link
-                  href="/projects"
-                  className="inline-block px-8 py-4 border-2 border-black text-black font-semibold rounded-full hover:border-[#4169E1] hover:text-[#4169E1] transition-colors duration-300"
-                >
-                  View Our Work
-                </Link>
-              </div>
-            </div>
-
-            {/* Right column */}
-            <motion.div
-              initial={{ opacity: 0, x: 50 }}
-              whileInView={{ opacity: 1, x: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.8, ease: "easeOut" }}
-              className="space-y-6"
-            >
-              {/* Industries Serve Container */}
-              <div className="bg-gray-50 rounded-2xl p-6 md:p-8 border border-gray-100">
-                <h3 className="text-xl font-bold text-gray-900 mb-4 lg:mb-5">Industries We Serve</h3>
-                
-                {/* Desktop Grid Layout */}
-                <div className="hidden lg:grid grid-cols-2 gap-3">
-                  {industries.map((industry) => (
-                    <div key={industry} className="flex items-center gap-2 text-gray-700 text-sm">
-                      <span className="w-1.5 h-1.5 bg-orange-500 rounded-full flex-shrink-0" />
-                      {industry}
-                    </div>
-                  ))}
-                </div>
-
-                {/* Mobile Tag Rail Layout */}
-                <div className="flex lg:hidden overflow-x-auto gap-2 no-scrollbar pb-2 -mx-2 px-2">
-                  {industries.map((industry) => (
-                    <span 
-                      key={industry} 
-                      className="bg-white border border-gray-250 text-gray-800 px-4 py-2 rounded-full text-xs font-semibold whitespace-nowrap shadow-sm"
-                    >
-                      {industry}
-                    </span>
-                  ))}
-                </div>
-              </div>
-
-              {/* Cities Serve Container */}
-              <div className="bg-gray-50 rounded-2xl p-6 md:p-8 border border-gray-100">
-                <h3 className="text-xl font-bold text-gray-900 mb-4 lg:mb-5">
-                  Cities We Serve Across India
-                </h3>
-                
-                {/* Desktop Grid Layout */}
-                <div className="hidden lg:grid grid-cols-2 gap-3">
-                  {cities.map((city) => (
-                    <div key={city} className="flex items-center gap-2 text-gray-700 text-sm">
-                      <span className="w-1.5 h-1.5 bg-[#4169E1] rounded-full flex-shrink-0" />
-                      {city}
-                    </div>
-                  ))}
-                </div>
-
-                {/* Mobile Tag Rail Layout */}
-                <div className="flex lg:hidden overflow-x-auto gap-2 no-scrollbar pb-2 -mx-2 px-2">
-                  {cities.map((city) => (
-                    <span 
-                      key={city} 
-                      className="bg-white border border-gray-250 text-gray-800 px-4 py-2 rounded-full text-xs font-semibold whitespace-nowrap shadow-sm"
-                    >
-                      {city}
-                    </span>
-                  ))}
-                </div>
-                
-                <p className="mt-4 text-sm text-gray-500">
-                  Also serving clients in the USA, UK, UAE, Canada, and Australia.
-                </p>
-              </div>
-
-              <div className="bg-black rounded-2xl p-8">
-                <h3 className="text-xl font-bold text-white mb-3">
-                  Ready to build your next digital product?
-                </h3>
-                <p className="text-gray-400 text-sm mb-5">
-                  Get a free project consultation and wireframe from TwoFloww — the top web
-                  development company in Delhi NCR.
-                </p>
-                <Link
-                  href="/contact"
-                  className="inline-block px-6 py-3 bg-orange-500 text-white font-semibold rounded-full hover:bg-orange-600 transition-colors duration-300 text-sm"
-                >
-                  Start a Free Consultation
-                </Link>
-              </div>
-            </motion.div>
-          </div>
-        </div>
-      </section>
+      <WhyChooseUs />
     </>
   );
 }

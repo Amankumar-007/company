@@ -191,7 +191,7 @@ export default function ConsultModal() {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.2 }}
-            className="fixed inset-0 bg-black/40 backdrop-blur-sm z-[9998]"
+            className="fixed inset-0 bg-black/55 z-[9998]"
             onClick={handleClose}
           />
 
