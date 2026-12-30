@@ -125,30 +125,9 @@ function FAQItem({ q, a, idx }: FAQ & { idx: number }) {
 export default function SolutionDetailClient({ solution, related = [] }: { solution: Solution; related?: { slug: string; title: string }[] }) {
   const IconComponent = iconMap[solution.icon] || Rocket;
 
-  // JSON-LD Schema for SEO
-  const serviceSchema = {
-    '@context': 'https://schema.org',
-    '@type': 'Service',
-    name: solution.title,
-    description: solution.seo?.description || solution.description,
-    provider: {
-      '@type': 'Organization',
-      name: 'Twofloww',
-      url: 'https://www.twofloww.in',
-    },
-    serviceType: solution.title,
-    areaServed: 'Worldwide',
-  };
-
   return (
     <main className="bg-white text-black min-h-screen font-sans selection:bg-[#C3F53C] selection:text-black">
       
-      {/* ─── Schema JSON-LD ──────────────────────────────────────────────── */}
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(serviceSchema) }}
-      />
-
       {/* ─── 1. HERO SECTION ────────────────────────────────────────────── */}
       <section className="relative p-4 sm:p-6 lg:p-8 bg-white max-w-[1600px] mx-auto min-h-[85vh] flex items-center pt-20 lg:pt-24">
         <div className="w-full grid grid-cols-1 lg:grid-cols-2 gap-4 lg:gap-6 h-full min-h-[620px] lg:h-[78vh]">

@@ -23,9 +23,7 @@
     max-width: 440px !important;
     height: 50px !important;
     padding: 0 1.35rem !important;
-    background: rgba(255, 255, 255, 0.92) !important;
-    backdrop-filter: blur(24px) saturate(180%) !important;
-    -webkit-backdrop-filter: blur(24px) saturate(180%) !important;
+    background: rgba(255, 255, 255, 0.96) !important;
     border-radius: 9999px !important;
     border: 1px solid rgba(0, 0, 0, 0.08) !important;
     box-shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.08), 0 2px 6px -1px rgba(0, 0, 0, 0.04) !important;
@@ -252,6 +250,31 @@
     transition: color 0.3s ease;
     cursor: pointer;
 
+    // Rippling underline, the same idea as the wobbling form lines
+    &::after {
+      content: '';
+      position: absolute;
+      inset: auto 0 0;
+      height: 6px;
+      background: currentColor;
+      mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='6'%3E%3Cpath d='M0 3q6-5 12 0t12 0' fill='none' stroke='%23000' stroke-width='1.8'/%3E%3C/svg%3E") repeat-x 0 0 / 24px 6px;
+      transform: scaleX(0);
+      transition: transform 0.45s cubic-bezier(0.34, 1.6, 0.5, 1);
+    }
+
+    @media (hover: hover) {
+      &:hover:not(.active)::after {
+        transform: scaleX(1);
+        animation: navWave 0.7s linear infinite;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      &::after {
+        display: none;
+      }
+    }
+
     &:hover {
       color: #455CE9;
     }
@@ -442,7 +465,6 @@
   border-radius: 50%;
   background: rgba(255, 255, 255, 0.9);
   box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
-  backdrop-filter: blur(10px);
   transition: all 0.3s ease;
 
   @media (min-width: 769px) {
@@ -529,5 +551,38 @@
 
   @media (max-width: 768px) {
     display: none;
+  }
+}
+@keyframes navWave {
+  to { mask-position-x: 24px; }
+}
+
+// White strip behind the header where it isn't laid over a hero. Without it the
+// sticky footer behind the page shows through on short windows.
+@media (min-width: 769px) {
+  .header:not(.absoluteHeader)::before {
+    content: '';
+    position: absolute;
+    inset: 0 -75px;
+    z-index: -1;
+    background: #fff;
+  }
+}
+
+// Eight links need tighter spacing on tablets
+@media (min-width: 769px) and (max-width: 1150px) {
+  .header,
+  .header.scrolled {
+    margin: 0 16px;
+    padding-inline: 1rem;
+  }
+
+  .desktopNav {
+    gap: 1.1rem;
+
+    .navLink {
+      font-size: 0.875rem;
+      white-space: nowrap;
+    }
   }
 }

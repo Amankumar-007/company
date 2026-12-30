@@ -103,7 +103,7 @@ export const solutionsData = [
     ],
     seo: {
       title: "Enterprise Digital Transformation & Modernization | Twofloww",
-      description: "Future-proof your business with enterprise digital transformation. Legacy system migration, workflow automation, cloud optimization & AI integration for large organizations.",
+      description: "Enterprise digital transformation services: legacy system migration, workflow automation, cloud optimisation and AI integration for large organisations.",
       keywords: ["enterprise digital transformation", "legacy system migration", "workflow automation", "cloud infrastructure optimization", "business process automation", "enterprise software modernization", "AI integration for enterprise"],
       ogTitle: "Modernize Your Enterprise Systems",
       ogDescription: "Transform your large organization with scalable cloud architectures, AI automation, and legacy modernization."
@@ -213,7 +213,7 @@ export const solutionsData = [
     ],
     seo: {
       title: "FinTech App Development & Payment Solutions | Twofloww",
-      description: "Develop secure, compliant fintech apps — payment gateways, digital wallets, AI fraud detection & blockchain. PCI-DSS & RBI compliant fintech development company.",
+      description: "Fintech app development company in India. We build payment gateways, digital wallets, fraud detection and blockchain features with security built in.",
       keywords: ["fintech development", "financial technology apps", "secure payment gateways", "blockchain integration", "Web3 solutions", "AI fraud detection", "banking software development", "regulatory compliance tech"],
       ogTitle: "Next-Generation FinTech Solutions",
       ogDescription: "Secure, compliant, and cutting-edge financial technology platforms engineered by Twofloww."
@@ -400,7 +400,7 @@ export const solutionsData = [
     ],
     seo: {
       title: "Food Delivery App Development Company in India | Twofloww",
-      description: "Best food delivery app development company in India. We build on-demand food ordering & delivery apps like Zomato & Swiggy — real-time tracking, multi-restaurant marketplace & more.",
+      description: "Food delivery app development company in India. We build ordering and delivery apps like Zomato and Swiggy with live tracking and restaurant panels.",
       keywords: [
         "food delivery app development company",
         "food delivery app development",
@@ -478,7 +478,7 @@ export const solutionsData = [
     ],
     seo: {
       title: "Grocery Delivery App Development Company | Twofloww",
-      description: "Expert grocery delivery app development company in India. Build Blinkit-like quick commerce apps with real-time inventory, 10-min delivery & dark store management.",
+      description: "Grocery delivery app development company in India. Build a Blinkit-like quick commerce app with live inventory, delivery slots and dark store tools.",
       keywords: [
         "grocery delivery app development",
         "grocery delivery app development company",
@@ -630,7 +630,7 @@ export const solutionsData = [
     ],
     seo: {
       title: "Fitness & Gym App Development Company | Twofloww",
-      description: "Expert fitness & gym app development company. Build personalized workout tracking apps, trainer booking platforms & gym management systems with AI & wearable sync.",
+      description: "Fitness and gym app development company. Build workout tracking apps, trainer booking platforms and gym management systems with wearable sync.",
       keywords: [
         "fitness app development company",
         "gym app development",
@@ -706,7 +706,7 @@ export const solutionsData = [
     ],
     seo: {
       title: "Astrology App Development Company India | Twofloww",
-      description: "Expert astrology app development company in India. Build Kundli apps, daily horoscope platforms, live astrologer consultation marketplaces & Vedic astrology software.",
+      description: "Astrology app development company in India. Build Kundli apps, daily horoscope platforms and live astrologer consultation marketplaces.",
       keywords: [
         "astrology app development company",
         "astrology app development",
@@ -782,7 +782,7 @@ export const solutionsData = [
     ],
     seo: {
       title: "Matrimonial App Development Company India | Twofloww",
-      description: "Expert matrimonial app development company in India. Build verified shaadi platforms with AI matchmaking, KYC verification, Kundli compatibility & premium memberships.",
+      description: "Matrimonial app development company in India. Build a shaadi platform with verified profiles, AI matchmaking, Kundli matching and paid memberships.",
       keywords: [
         "matrimonial app development company",
         "matrimonial app development",
@@ -862,7 +862,7 @@ export const solutionsData = [
     ],
     seo: {
       title: "Dating App Development Company India | Twofloww",
-      description: "Expert dating app development company in India. Build AI-driven dating apps with smart matching, swipe mechanics, video dates & premium subscriptions like Tinder & Bumble.",
+      description: "Dating app development company in India. Build an app like Tinder or Bumble with smart matching, swipes, video dates and paid subscriptions.",
       keywords: [
         "dating app development company",
         "dating app development",

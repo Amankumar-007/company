@@ -95,7 +95,6 @@ export default function TiptapEditor({ value, onChange, placeholder = 'Start wri
     if (editor && value !== undefined && editor.getHTML() !== value) {
       editor.commands.setContent(value || '', { emitUpdate: false })
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [editor, value])
 
   const setLink = useCallback(() => {
@@ -232,7 +231,7 @@ export default function TiptapEditor({ value, onChange, placeholder = 'Start wri
       </div>
 
       {/* Inline Bubble Menu (appears on text selection) */}
-      <BubbleMenu editor={editor} tippyOptions={{ duration: 150 }} className="flex items-center gap-0.5 bg-zinc-900 text-white rounded-xl shadow-xl px-2 py-1.5 border border-zinc-700">
+      <BubbleMenu editor={editor} className="flex items-center gap-0.5 bg-zinc-900 text-white rounded-xl shadow-xl px-2 py-1.5 border border-zinc-700">
         <button type="button" onClick={() => editor.chain().focus().toggleBold().run()} className={`p-1.5 rounded-lg text-xs font-bold transition-colors ${editor.isActive('bold') ? 'bg-white/20' : 'hover:bg-white/10'}`} title="Bold"><Bold size={12} /></button>
         <button type="button" onClick={() => editor.chain().focus().toggleItalic().run()} className={`p-1.5 rounded-lg text-xs transition-colors ${editor.isActive('italic') ? 'bg-white/20' : 'hover:bg-white/10'}`} title="Italic"><Italic size={12} /></button>
         <button type="button" onClick={() => editor.chain().focus().toggleUnderline().run()} className={`p-1.5 rounded-lg text-xs transition-colors ${editor.isActive('underline') ? 'bg-white/20' : 'hover:bg-white/10'}`} title="Underline"><UnderlineIcon size={12} /></button>

@@ -1,8 +1,11 @@
 'use server'
 
+import { randomBytes } from 'node:crypto'
+import { revalidatePath } from 'next/cache'
 import { headers } from 'next/headers'
 import { redirect } from 'next/navigation'
 import { createClient } from '@/utils/supabase/server'
+import { REELS_BUCKET } from '@/lib/reels'
 import { clearLimit, hitLimit, ipFromHeaders } from '@/lib/rate-limit'
 import { requireAdmin, requireAdminGate } from './auth'
 import { isAdminUser } from './config'
@@ -125,6 +128,87 @@ export async function saveAuthor(authorId: string | null, input: Record<string, 
       ? await supabase.from('authors').update(row).eq('id', String(authorId)).select('id')
       : await supabase.from('authors').insert([{ ...row, created_at: now }])
   )
+}
+
+// ── Reels ────────────────────────────────────────────────────────────────────
+
+const REEL_FILE_TYPES: Record<string, string> = { 'video/mp4': 'mp4', 'video/webm': 'webm', 'image/jpeg': 'jpg' }
+const REEL_MAX_BYTES = 50 * 1024 * 1024 // Supabase's free-plan limit per file
+
+/**
+ * One-time address the browser can send a reel file to. The file goes straight to
+ * Supabase, because videos are too large to pass through a Server Action.
+ */
+export async function createReelUpload(type: string, size: number): Promise<{ error: string } | { error: null; url: string; path: string }> {
+  const { supabase } = await requireAdmin()
+
+  const ext = Object.hasOwn(REEL_FILE_TYPES, String(type)) ? REEL_FILE_TYPES[String(type)] : null
+  if (!ext) return { error: 'Use an MP4 or WebM video. Export .mov files as MP4 first.' }
+  if (!(Number(size) > 0 && Number(size) <= REEL_MAX_BYTES)) return { error: 'The file must be smaller than 50 MB.' }
+
+  const path = `${Date.now()}-${randomBytes(4).toString('hex')}.${ext}`
+  const { data, error } = await supabase.storage.from(REELS_BUCKET).createSignedUploadUrl(path)
+  if (error || !data) return { error: `Supabase refused the upload: ${error?.message ?? 'unknown error'}. Check that docs/supabase-reels.sql was run with your admin email.` }
+  return { error: null, url: data.signedUrl, path }
+}
+
+export async function saveReel(reelId: string | null, input: Record<string, unknown>): Promise<ActionResult> {
+  const { supabase } = await requireAdmin()
+
+  const title = text(input.title, 120)
+  const video = text(input.video, 1000)
+  const poster = text(input.poster, 1000)
+  const order = Number(input.sort_order)
+  if (!title) return { error: 'Title is required.' }
+  if (!video) return { error: 'Add a video first.' }
+  if (!isReelFile(video) || (poster && !isReelFile(poster))) {
+    return { error: 'The video must be an uploaded file, or a direct https link to a file on Supabase or Cloudinary. Instagram and YouTube links cannot be played here.' }
+  }
+
+  const row = {
+    title,
+    caption: text(input.caption, 300),
+    video,
+    poster,
+    sort_order: Number.isInteger(order) && Math.abs(order) < 100000 ? order : 0,
+    is_published: input.is_published === true,
+  }
+  const result = save(
+    reelId
+      ? await supabase.from('reels').update(row).eq('id', String(reelId)).select('id')
+      : await supabase.from('reels').insert([row])
+  )
+  if (!result.error) refreshReels()
+  return result
+}
+
+export async function deleteReel(reelId: string): Promise<ActionResult> {
+  const { supabase } = await requireAdmin()
+
+  const deleted = await supabase.from('reels').delete().eq('id', String(reelId)).select('video, poster')
+  const result = save(deleted)
+  if (result.error) return result
+  // Remove the uploaded files too; full addresses point somewhere we don't manage.
+  const files = (deleted.data ?? []).flatMap((r) => [r.video, r.poster]).filter((f) => f && !isHttpUrl(f))
+  if (files.length) {
+    const { error } = await supabase.storage.from(REELS_BUCKET).remove(files)
+    if (error) console.error('[admin] Reel deleted, but its files were not:', error.message)
+  }
+  refreshReels()
+  return result
+}
+
+function refreshReels() {
+  revalidatePath('/reels')
+  revalidatePath('/')
+}
+
+// A file name in the bucket, or a file on a host the site's security policy allows.
+function isReelFile(value: string): boolean {
+  if (/^[\w][\w .()-]*(\/[\w][\w .()-]*)*$/.test(value)) return true
+  if (!isHttpUrl(value)) return false
+  const { protocol, host } = new URL(value)
+  return protocol === 'https:' && [new URL(process.env.NEXT_PUBLIC_SUPABASE_URL!).host, 'res.cloudinary.com'].includes(host)
 }
 
 function text(value: unknown, max: number): string {

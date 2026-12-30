@@ -1,0 +1,64 @@
+@reference "../../app/globals.css";
+
+/* Five reasons as columns that climb beside the heading, like a rising chart. */
+.why-grid {
+  @apply grid gap-4 sm:grid-cols-2 lg:gap-5;
+}
+.why-card {
+  @apply flex flex-col overflow-hidden rounded-[1.75rem] p-7;
+}
+.why-card:last-child {
+  @apply sm:col-span-2;
+}
+.why-art {
+  @apply mt-auto pt-8;
+}
+.why-art svg {
+  @apply block w-full max-w-[13rem] overflow-visible;
+}
+
+@media (min-width: 1180px) {
+  .why-grid {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    grid-template-rows: auto 1fr;
+  }
+  .why-head {
+    grid-column: 1 / span 3;
+    padding-right: 2rem;
+  }
+  .why-card,
+  .why-card:last-child {
+    grid-row: 2;
+    grid-column: var(--col);
+    min-height: 25rem;
+    margin-top: calc((3 - var(--col)) * 3rem);
+    padding: 1.75rem 1.5rem;
+  }
+  .why-card:nth-last-child(-n + 2) {
+    grid-row: 1 / span 2;
+    margin-top: calc((5 - var(--col)) * 7rem);
+  }
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .why-card {
+    transform-origin: 50% 100%;
+    transition: scale 0.6s cubic-bezier(0.34, 1.8, 0.5, 1);
+  }
+  .why-card:hover {
+    scale: 1.02 1.035;
+  }
+  .why-move {
+    transform-box: fill-box;
+    transform-origin: 0 50%;
+    transition: transform 0.7s cubic-bezier(0.34, 1.7, 0.5, 1);
+    transition-delay: calc(var(--d, 0) * 80ms);
+  }
+  .why-card:hover .why-bar { transform: scaleX(1.35); }
+  .why-needle { transform-box: view-box; transform-origin: 100px 100px; }
+  .why-card:hover .why-needle { transform: rotate(38deg); }
+  .why-card:hover .why-layer { transform: translateY(calc((var(--d) - 1.5) * 7px)); }
+  .why-card:hover .why-block { transform: translate(var(--x, 0), var(--y, 0)); }
+  .why-tick { transform-origin: 50% 50%; }
+  .why-card:hover .why-tick { transform: scale(1.18); }
+}

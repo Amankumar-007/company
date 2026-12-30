@@ -59,6 +59,7 @@ export default function Footer() {
             <form onSubmit={handleSubmit} className="ft-newsletter-input-form-1">
               <input
                 type="email"
+                aria-label="Email address"
                 required
                 placeholder="Enter your email"
                 value={email}
@@ -92,7 +93,7 @@ export default function Footer() {
 
             {/* Disclaimer text */}
             <p className="ft-disclaimer-text-1">
-              By subscribing, you agree to our Privacy Policy and consent to receive updates from us.
+              By subscribing, you consent to receive updates from us.
             </p>
 
             {/* Social Icons with border outline */}
@@ -161,6 +162,7 @@ export default function Footer() {
               <a href="/solutions" className="footer-link">Solutions</a>
               <a href="/projects" className="footer-link">Projects</a>
               <a href="/case-studies" className="footer-link">Case Studies</a>
+              <a href="/reels" className="footer-link">Reels</a>
               <a href="/industries" className="footer-link">Industries</a>
               <a href="/locations" className="footer-link">Locations</a>
               <a href="/blog" className="footer-link">Blog</a>
@@ -206,6 +208,7 @@ export default function Footer() {
               <Link href="/services/digital-marketing" className="footer-link">Digital Marketing</Link>
               <Link href="/services/ecommerce-development" className="footer-link">Ecommerce & Shopify</Link>
               <Link href="/services/custom-software-development" className="footer-link">Custom Software</Link>
+              <Link href="/services/motion-design-video-editing" className="footer-link">Motion & Video</Link>
             </div>
 
             {/* Areas We Serve */}

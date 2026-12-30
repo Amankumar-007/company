@@ -4,8 +4,11 @@ import Script from 'next/script'
 import { Analytics } from '@vercel/analytics/next'
 import { useIsAdmin } from '@/lib/admin/useIsAdmin'
 
-/** Google and Vercel analytics, except on admin pages: they would record the secret address. */
-export default function SiteAnalytics() {
+/**
+ * Google and Vercel analytics, except on admin pages: they would record the secret
+ * address. Vercel's script only exists on Vercel; on any other server it's a 404.
+ */
+export default function SiteAnalytics({ onVercel }: { onVercel: boolean }) {
   if (useIsAdmin()) return null
 
   return (
@@ -20,7 +23,7 @@ export default function SiteAnalytics() {
             gtag('config', 'G-2MQFRMEMPT');
           `}
       </Script>
-      <Analytics />
+      {onVercel && <Analytics />}
     </>
   )
 }

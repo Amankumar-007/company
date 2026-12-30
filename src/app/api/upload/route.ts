@@ -66,6 +66,12 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ message: 'Too many uploads. Please try again in a few minutes.' }, { status: 429 })
     }
 
+    // Refuse oversized requests before reading them into memory (the extra 1MB
+    // covers the rest of the form); the exact file size is checked below.
+    if (Number(request.headers.get('content-length')) > MAX_FILE_SIZE + 1024 * 1024) {
+      return NextResponse.json({ message: 'File too large. Max is 10MB.' }, { status: 413 })
+    }
+
     const formData = await request.formData()
     const file = formData.get('file')
     const folder = (formData.get('folder') as string) || PUBLIC_FOLDER

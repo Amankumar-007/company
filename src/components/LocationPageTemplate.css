@@ -88,7 +88,7 @@
     @apply absolute bottom-6 left-6 right-6 grid grid-cols-3 gap-3;
   }
   .lp-hero-22 {
-    @apply bg-white/15 backdrop-blur-md border border-white/20 rounded-2xl p-3 text-center;
+    @apply bg-black/40 border border-white/20 rounded-2xl p-3 text-center;
   }
   .lp-hero-23 {
     @apply text-[10px] text-white/80 font-medium uppercase tracking-wide;
@@ -271,7 +271,7 @@
     @apply w-8 h-8 rounded-full bg-black flex items-center justify-center text-[#C3F53C] group-hover:rotate-45 transition-transform duration-300;
   }
   .lp-cta-8 {
-    @apply flex items-center gap-4 bg-white/20 backdrop-blur-sm text-white border border-white/30 rounded-full pl-6 pr-2 py-2 hover:scale-105 transition-transform duration-300 inline-flex;
+    @apply flex items-center gap-4 bg-black/40 text-white border border-white/30 rounded-full pl-6 pr-2 py-2 hover:scale-105 transition-transform duration-300 inline-flex;
   }
   .lp-cta-9 {
     @apply w-8 h-8 rounded-full bg-white/20 flex items-center justify-center text-white group-hover:rotate-45 transition-transform duration-300;

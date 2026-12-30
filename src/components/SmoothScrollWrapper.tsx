@@ -17,12 +17,20 @@ export default function SmoothScrollWrapper({ children }: { children: React.Reac
 
     let lenis: Lenis | null = null;
     let rafId: number;
+    // Smooth scrolling is drawn by JavaScript, so on a slow computer it lags where
+    // the browser's own scrolling wouldn't. Frames are timed while scrolling and
+    // after a run of slow ones the site goes back to normal scrolling.
+    let tooSlow = false;
+    let last = 0;
+    let slowness = 0;
 
     const initLenis = () => {
       // Disable smooth scroll on mobile devices and small screens (<= 768px)
       const isMobile =
         /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent) ||
-        window.innerWidth <= 768;
+        window.innerWidth <= 768 ||
+        tooSlow ||
+        window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
       if (isMobile) {
         if (lenis) {
@@ -49,6 +57,18 @@ export default function SmoothScrollWrapper({ children }: { children: React.Reac
         const raf = (time: number) => {
           if (lenis) {
             lenis.raf(time);
+            if (lenis.isScrolling === 'smooth' && last) {
+              const gap = time - last;
+              if (gap < 500) slowness = Math.max(0, slowness + (gap > 30 ? 2 : -1));
+              if (slowness > 40) {
+                tooSlow = true;
+                lenis.destroy();
+                lenis = null;
+                lenisRef.current = null;
+                return;
+              }
+            }
+            last = time;
             rafId = requestAnimationFrame(raf);
           }
         };

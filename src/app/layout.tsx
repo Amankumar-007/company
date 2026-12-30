@@ -116,16 +116,8 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="en">
-      <head>
-        <link rel="image_src" href={`${BASE_URL}/send.png`} />
-        <meta property="og:image" content={`${BASE_URL}/send.png`} />
-        <meta property="og:image:secure_url" content={`${BASE_URL}/send.png`} />
-        <meta property="og:image:type" content="image/png" />
-        <meta property="og:image:width" content="1100" />
-        <meta property="og:image:height" content="576" />
-      </head>
       <body className={`${inter.className} ${spaceGrotesk.variable} ${unbounded.variable} bg-white text-black min-h-screen`} suppressHydrationWarning>
-        <SiteAnalytics />
+        <SiteAnalytics onVercel={Boolean(process.env.VERCEL)} />
         <ExtensionErrorSuppressor />
         <SmoothScrollWrapper>
           <CursorProvider>

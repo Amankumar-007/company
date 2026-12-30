@@ -6,7 +6,7 @@ const BASE_URL = 'https://www.twofloww.in'
 export const metadata: Metadata = {
     title: { absolute: 'About Twofloww | Premium Digital Agency & Technology Partner' },
     description:
-        'Learn about Twofloww, a premium technology partner blending creative design with cutting-edge technology. We offer web development, mobile apps, UI/UX design, and digital marketing to help your business scale globally.',
+        'Meet Twofloww, a digital agency in Noida, India. We design and build websites, mobile apps and brands, and help businesses grow with SEO and marketing.',
     alternates: {
         canonical: `${BASE_URL}/about`,
     },

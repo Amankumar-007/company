@@ -158,7 +158,7 @@ export default function LocationsClientPage({ locations, brand }: LocationsClien
     <main className="min-h-screen bg-[#FAFAFA] text-[#0B0D17] selection:bg-[#DE5D26]/20 selection:text-[#DE5D26] overflow-x-hidden pt-16 pb-24 relative font-sans">
       {/* Soft background lighting */}
       <div className="absolute top-0 left-0 w-full h-[500px] bg-gradient-to-b from-gray-100/50 to-transparent pointer-events-none" />
-      <div className="absolute top-[-10%] right-[-5%] w-[500px] h-[500px] rounded-full bg-[#DE5D26]/3 blur-[100px] pointer-events-none" />
+      <div className="absolute top-[-10%] right-[-5%] w-[500px] h-[500px] scale-150 bg-[radial-gradient(closest-side,color-mix(in_srgb,#DE5D26_4%,transparent),transparent)] pointer-events-none" />
 
       <div className="max-w-6xl mx-auto px-6 relative z-10">
 
@@ -183,7 +183,7 @@ export default function LocationsClientPage({ locations, brand }: LocationsClien
 
         {/* Filters and Search */}
         <div className="flex flex-col sm:flex-row gap-4 justify-between items-start sm:items-center mb-12 pb-6 border-b border-gray-200/60">
-          <div className="flex bg-white/80 backdrop-blur p-1 rounded-xl border border-gray-200/50 w-full sm:w-auto">
+          <div className="flex bg-white p-1 rounded-xl border border-gray-200/50 w-full sm:w-auto">
             <button
               onClick={() => { setActiveTab('IN'); setSearchQuery(''); }}
               className={`flex-1 sm:flex-none px-5 py-2 rounded-lg text-xs font-bold transition-all cursor-pointer ${activeTab === 'IN'
@@ -426,7 +426,7 @@ export default function LocationsClientPage({ locations, brand }: LocationsClien
 
                 {/* Micro Details Widget */}
                 {selectedNode && (
-                  <div className="absolute bottom-4 left-4 right-4 bg-white/95 backdrop-blur-md px-4 py-2.5 rounded-xl border border-gray-100 flex justify-between items-center shadow-[0_8px_20px_rgba(0,0,0,0.02)]">
+                  <div className="absolute bottom-4 left-4 right-4 bg-white px-4 py-2.5 rounded-xl border border-gray-100 flex justify-between items-center shadow-[0_8px_20px_rgba(0,0,0,0.02)]">
                     <div>
                       <span className="block text-[8px] font-bold text-gray-400 uppercase tracking-wider">Coordinates</span>
                       <span className="text-[10px] font-mono text-gray-600">

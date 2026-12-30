@@ -107,8 +107,8 @@ export default function SolutionsClient() {
           {/* Right Column - Tech/Stats Interactive Card Overlay */}
           <div className="relative rounded-[2.5rem] bg-[#0B0D17] overflow-hidden h-full min-h-[420px] lg:min-h-full group flex flex-col justify-between p-8 lg:p-14 text-white shadow-2xl">
             {/* Subtle Gradient Glow */}
-            <div className="absolute top-0 right-0 w-[400px] h-[400px] bg-[#DE5D26]/15 rounded-full blur-[120px] pointer-events-none" />
-            <div className="absolute bottom-0 left-0 w-[400px] h-[400px] bg-blue-600/15 rounded-full blur-[120px] pointer-events-none" />
+            <div className="absolute top-0 right-0 w-[400px] h-[400px] scale-150 bg-[radial-gradient(closest-side,color-mix(in_srgb,#DE5D26_15%,transparent),transparent)] pointer-events-none" />
+            <div className="absolute bottom-0 left-0 w-[400px] h-[400px] scale-150 bg-[radial-gradient(closest-side,color-mix(in_srgb,#2563eb_15%,transparent),transparent)] pointer-events-none" />
 
             {/* Top Bar overlay text */}
             <div className="relative z-10 flex justify-between items-start">
@@ -124,7 +124,7 @@ export default function SolutionsClient() {
                   <span className="italic font-serif text-white/90">Software Engineering</span>
                 </h2>
               </div>
-              <div className="w-12 h-12 rounded-2xl bg-white/10 backdrop-blur-md flex items-center justify-center border border-white/10">
+              <div className="w-12 h-12 rounded-2xl bg-white/10 flex items-center justify-center border border-white/10">
                 <Code2 className="w-6 h-6 text-[#C3F53C]" />
               </div>
             </div>
@@ -138,7 +138,7 @@ export default function SolutionsClient() {
               ].map((item, idx) => (
                 <div
                   key={idx}
-                  className="flex items-center gap-3 bg-white/5 backdrop-blur-md border border-white/10 rounded-xl px-4 py-3 max-w-sm"
+                  className="flex items-center gap-3 bg-white/5 border border-white/10 rounded-xl px-4 py-3 max-w-sm"
                 >
                   <item.icon className={`w-5 h-5 ${item.color}`} />
                   <span className="text-xs font-semibold text-gray-200 tracking-wide">{item.label}</span>
@@ -153,7 +153,7 @@ export default function SolutionsClient() {
                 { value: '10M+', label: 'Monthly Users' },
                 { value: '99.9%', label: 'SLA Reliability' },
               ].map(({ value, label }) => (
-                <div key={label} className="bg-white/5 backdrop-blur-sm rounded-xl p-3 text-center border border-white/10">
+                <div key={label} className="bg-white/5 rounded-xl p-3 text-center border border-white/10">
                   <p className="text-xl lg:text-2xl font-bold text-[#C3F53C]" style={{ fontFamily: 'var(--font-space-grotesk)' }}>
                     {value}
                   </p>
@@ -183,7 +183,7 @@ export default function SolutionsClient() {
         </h2>
 
         <p className="text-gray-500 max-w-2xl text-base md:text-lg leading-relaxed">
-          We don't sell off-the-shelf templates. Every solution is architected from the ground up to match your operational needs, market compliance, and scaling roadmap.
+          We don&apos;t sell off-the-shelf templates. Every solution is architected from the ground up to match your operational needs, market compliance, and scaling roadmap.
         </p>
       </section>
 
@@ -384,14 +384,14 @@ export default function SolutionsClient() {
       <section className="py-16 px-4 sm:px-6 lg:px-8 bg-white max-w-[1400px] mx-auto overflow-hidden">
         <div className="relative w-full rounded-[2.5rem] bg-[#0B0D17] overflow-hidden min-h-[400px] lg:min-h-[440px] flex items-center p-8 lg:p-16 text-white shadow-2xl">
           {/* Background Ambient Glow */}
-          <div className="absolute top-0 right-0 w-[500px] h-[500px] bg-[#DE5D26]/10 rounded-full blur-[140px] pointer-events-none" />
+          <div className="absolute top-0 right-0 w-[500px] h-[500px] scale-150 bg-[radial-gradient(closest-side,color-mix(in_srgb,#DE5D26_10%,transparent),transparent)] pointer-events-none" />
 
           <div className="relative z-10 w-full grid grid-cols-1 lg:grid-cols-2 gap-10 items-center">
             {/* Left Content */}
             <div className="max-w-xl">
               <span className="inline-flex items-center gap-2 bg-white/10 border border-white/10 rounded-full px-4 py-1.5 text-xs text-[#C3F53C] font-bold uppercase tracking-widest mb-6">
                 <Rocket className="w-3.5 h-3.5" />
-                Let's Build
+                Let&apos;s Build
               </span>
 
               <h2

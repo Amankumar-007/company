@@ -1,30 +1,9 @@
 'use client';
-import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { useCursor } from '@/components/Cursor';
+import { useScrolledPast } from '@/lib/useScrolledPast';
 
 export default function ScrollToTop() {
-  const [isVisible, setIsVisible] = useState(false);
-  const { setCursorHover } = useCursor();
-
-  useEffect(() => {
-    const toggleVisibility = () => {
-      // Check standard window scroll
-      const scrolled = document.documentElement.scrollTop || window.scrollY || document.body.scrollTop;
-      if (scrolled > 400) {
-        setIsVisible(true);
-      } else {
-        setIsVisible(false);
-      }
-    };
-
-    window.addEventListener('scroll', toggleVisibility, { passive: true });
-    
-
-    return () => {
-      window.removeEventListener('scroll', toggleVisibility);
-    };
-  }, []);
+  const isVisible = useScrolledPast(400);
 
   const scrollToTop = () => {
     window.scrollTo({

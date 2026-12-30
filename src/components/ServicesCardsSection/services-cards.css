@@ -1,0 +1,104 @@
+@reference "../../app/globals.css";
+
+/* --spring overshoots, which gives every card the same elastic feel */
+.sc-grid {
+  --spring: cubic-bezier(0.34, 1.7, 0.5, 1);
+  @apply grid gap-4 lg:gap-5 sm:grid-cols-2 lg:grid-cols-12;
+}
+.sc-card {
+  @apply relative isolate flex flex-col overflow-clip rounded-[2rem] text-zinc-950 h-[460px] lg:h-[480px];
+  transition: border-radius 0.6s var(--spring);
+}
+.sc-card:hover { border-radius: 3.25rem; }
+.sc-card:focus-visible { @apply outline-4 outline-offset-4 outline-[#DE5D26]; }
+.sc-card-web { @apply sm:col-span-2 lg:col-span-7 bg-[#F6E3CF]; }
+.sc-card-ai { @apply lg:col-span-5 bg-[#5B4BE8] text-white; }
+.sc-card-motion { @apply lg:col-span-4 bg-black text-white; }
+.sc-card-seo { @apply lg:col-span-4 bg-[#C3F53C]; }
+.sc-card-mobile { @apply sm:col-span-2 lg:col-span-4 bg-[#FF8A5B]; }
+
+.sc-copy { @apply relative z-10 p-7 pr-20 lg:p-8 lg:pr-24; }
+.sc-title { @apply font-display text-2xl lg:text-[1.9rem] font-bold leading-[1.08] tracking-tight; }
+.sc-text { @apply mt-2.5 max-w-[34ch] text-base leading-snug opacity-90; }
+.sc-arrow {
+  @apply absolute right-5 top-5 z-10 flex h-12 w-12 items-center justify-center rounded-full bg-white text-black;
+  transition: rotate 0.6s var(--spring), scale 0.6s var(--spring);
+}
+.sc-card:hover .sc-arrow { rotate: 45deg; scale: 1.12; }
+
+/* Web: three browser windows that fan out */
+.sc-web { @apply absolute inset-x-0 bottom-0 h-[64%] flex justify-center; }
+.sc-window {
+  @apply absolute top-0 w-[78%] max-w-[560px] overflow-hidden rounded-xl bg-white;
+  box-shadow: 0 18px 50px rgb(70 35 0 / 0.22);
+  transition: translate 0.7s var(--spring), rotate 0.7s var(--spring);
+}
+.sc-dots { @apply flex gap-1.5 px-3 py-2.5; }
+.sc-dots i { @apply h-2 w-2 rounded-full bg-zinc-300; }
+.sc-window:nth-child(1) { translate: -9% 12%; rotate: -5deg; }
+.sc-window:nth-child(2) { translate: 9% 7%; rotate: 4deg; }
+.sc-window:nth-child(3) { translate: 0 14%; }
+.sc-card:hover .sc-window:nth-child(1) { translate: -17% 5%; rotate: -10deg; }
+.sc-card:hover .sc-window:nth-child(2) { translate: 17% 0; rotate: 9deg; }
+.sc-card:hover .sc-window:nth-child(3) { translate: 0 6%; }
+
+/* AI: a chat whose bubbles squash when the card is hovered */
+.sc-ai { @apply mt-auto flex flex-col gap-2.5 p-6 lg:p-8 text-[15px] leading-snug; }
+.sc-bubble { @apply w-fit max-w-[80%] rounded-3xl px-4.5 py-2.5; }
+.sc-bubble-in { @apply self-end rounded-br-md bg-[#C3F53C] text-black; transform-origin: 100% 100%; }
+.sc-bubble-out { @apply self-start rounded-bl-md bg-white text-black; transform-origin: 0 100%; }
+.sc-typing { @apply flex gap-1.5 py-4; }
+.sc-typing i { @apply h-2 w-2 rounded-full bg-[#5B4BE8]; }
+
+/* Motion: the clip itself */
+.sc-motion { @apply absolute inset-0 -z-10; }
+.sc-motion::after { content: ''; @apply absolute inset-x-0 top-0 h-2/5 bg-gradient-to-b from-black/80 to-transparent; }
+.sc-motion video { @apply h-full w-full object-cover; transition: scale 0.9s var(--spring); }
+.sc-card:hover .sc-motion video { scale: 1.1; }
+
+/* SEO: "Your business" climbs from third place to first */
+.sc-seo { @apply mt-auto p-6 lg:p-8; }
+.sc-search { @apply rounded-full bg-white px-5 py-3 text-[15px] text-zinc-600; }
+.sc-results { @apply mt-3 grid gap-2.5; }
+.sc-result { @apply flex h-13 items-center rounded-2xl bg-white/55 px-5; }
+.sc-result i { @apply h-2.5 w-2/3 rounded-full bg-black/15; }
+.sc-you { @apply relative z-10 bg-black text-white; }
+
+/* Mobile: two phones that lean apart */
+.sc-mobile { @apply absolute inset-x-0 bottom-0 h-[62%] flex justify-center gap-3; }
+.sc-phone {
+  @apply relative w-[42%] max-w-[170px] aspect-[9/18.5] shrink-0 overflow-hidden rounded-[1.75rem] border-[5px] border-zinc-950 bg-black;
+  transition: rotate 0.7s var(--spring), translate 0.7s var(--spring);
+}
+.sc-phone:nth-child(1) { rotate: -5deg; translate: 0 6%; }
+.sc-phone:nth-child(2) { rotate: 5deg; translate: 0 14%; }
+.sc-card:hover .sc-phone:nth-child(1) { rotate: -11deg; translate: -4% 0; }
+.sc-card:hover .sc-phone:nth-child(2) { rotate: 11deg; translate: 4% 4%; }
+
+@keyframes sc-typing { 30% { translate: 0 -5px; } 60% { translate: 0 0; } }
+@keyframes sc-climb { from { translate: 0 calc(200% + 1.25rem); } }
+@keyframes sc-drop { from { translate: 0 calc(-100% - 0.625rem); } }
+
+@media (prefers-reduced-motion: no-preference) {
+  .sc-typing i { animation: sc-typing 1.2s ease-in-out infinite paused; }
+  [data-onscreen] .sc-typing i { animation-play-state: running; }
+  .sc-typing i:nth-child(2) { animation-delay: 0.15s; }
+  .sc-typing i:nth-child(3) { animation-delay: 0.3s; }
+  .sc-card:hover .sc-bubble { animation: jelly 0.6s ease-out; }
+  .sc-card:hover .sc-bubble:nth-child(2) { animation-delay: 0.08s; }
+  .sc-card:hover .sc-bubble:nth-child(3) { animation-delay: 0.16s; }
+  .sc-card:hover .sc-bubble:nth-child(4) { animation-delay: 0.24s; }
+  /* Climbs as the card scrolls in; hovering replays it with the spring */
+  @supports (animation-timeline: view()) {
+    .sc-you { animation: sc-climb ease-in-out both; }
+    .sc-you ~ .sc-result { animation: sc-drop ease-in-out both; }
+    .sc-you, .sc-you ~ .sc-result { animation-timeline: view(); animation-range: entry 100% cover 35%; }
+  }
+  @media (hover: hover) {
+    .sc-card:hover .sc-you { animation: sc-climb 0.9s var(--spring); animation-timeline: auto; animation-range: normal; }
+    .sc-card:hover .sc-you ~ .sc-result { animation: sc-drop 0.9s var(--spring); animation-timeline: auto; animation-range: normal; }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sc-grid * { transition: none; }
+}

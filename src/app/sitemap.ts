@@ -18,7 +18,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
     const blogPages = blogs?.map((blog) => ({
         url: `${BASE_URL}/blog/${blog.slug}`,
-        lastModified: blog.updated_at ? new Date(blog.updated_at) : new Date(),
+        lastModified: blog.updated_at ? new Date(blog.updated_at) : undefined,
         changeFrequency: 'weekly' as const,
         priority: 0.8,
     })) || []
@@ -26,7 +26,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     // Core national service pages (legacy service-detail?id= URLs 308 here)
     const servicePageEntries = servicePages.map((page) => ({
         url: BASE_URL + '/services/' + page.slug,
-        lastModified: new Date(),
         changeFrequency: 'weekly' as const,
         priority: 0.95,
     }))
@@ -35,7 +34,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     // noindexed (query-param route), so it's intentionally excluded here.
     const caseStudyPages = projectsList.map((project) => ({
         url: `${BASE_URL}/case-studies/${project.slug}`,
-        lastModified: new Date(),
         changeFrequency: 'weekly' as const,
         priority: 0.85,
     }))
@@ -45,7 +43,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     const locationServicePages = locationsData.locations.flatMap(loc =>
         locationsData.services.map(service => ({
             url: `${BASE_URL}/${service.key}-agency-in-${loc.slug}`,
-            lastModified: new Date(),
             changeFrequency: 'monthly' as const,
             priority: loc.is_home_base ? 1.0 : 0.8,
         }))
@@ -53,75 +50,69 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
     const solutionsPages = solutionsData.map((solution) => ({
         url: `${BASE_URL}/solutions/${solution.slug}`,
-        lastModified: new Date(),
         changeFrequency: 'weekly' as const,
         priority: 0.9,
     }))
 
     const industryPages = industries.map((industry) => ({
         url: `${BASE_URL}/industries/${industry.slug}`,
-        lastModified: new Date(),
         changeFrequency: 'weekly' as const,
         priority: 0.85,
     }))
 
-    // Use the most recent blog publish date as the blog index's lastModified
-    const latestBlogDate = blogs && blogs.length > 0
-        ? new Date(blogs[0].updated_at ?? new Date())
-        : new Date('2024-01-01')
+    // Only real dates here: Google ignores lastmod for a whole site once it finds
+    // dates that don't match actual changes.
+    const blogDates = (blogs ?? []).map((b) => b.updated_at).filter(Boolean).sort()
+    const latestBlogDate = blogDates.length ? new Date(blogDates[blogDates.length - 1]) : undefined
 
     return [
         {
             url: BASE_URL,
-            lastModified: new Date(),
             changeFrequency: 'daily',
             priority: 1.0,
         },
         {
             url: `${BASE_URL}/locations`,
-            lastModified: new Date(),
             changeFrequency: 'monthly',
             priority: 0.9,
         },
         {
             url: `${BASE_URL}/solutions`,
-            lastModified: new Date(),
             changeFrequency: 'weekly',
             priority: 0.9,
         },
         {
             url: `${BASE_URL}/about`,
-            lastModified: new Date('2024-10-01'),
             changeFrequency: 'monthly',
             priority: 0.9,
         },
         {
             url: `${BASE_URL}/services`,
-            lastModified: new Date('2025-01-01'),
             changeFrequency: 'weekly',
             priority: 0.9,
         },
         {
+            url: `${BASE_URL}/reels`,
+            changeFrequency: 'weekly',
+            priority: 0.8,
+        },
+        {
             url: `${BASE_URL}/projects`,
-            lastModified: new Date(),
             changeFrequency: 'weekly',
             priority: 0.9,
         },
         {
             url: `${BASE_URL}/case-studies`,
-            lastModified: new Date(),
             changeFrequency: 'weekly',
             priority: 0.85,
         },
         {
             url: `${BASE_URL}/industries`,
-            lastModified: new Date(),
             changeFrequency: 'weekly',
             priority: 0.85,
         },
         {
             url: `${BASE_URL}/contact`,
-            lastModified: new Date('2024-10-01'),
             changeFrequency: 'monthly',
             priority: 0.8,
         },

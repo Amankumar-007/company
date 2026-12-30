@@ -54,8 +54,8 @@ const supabase = createServer(async (req, res) => {
     return user ? send(200, user) : send(401, { msg: 'no user' })
   }
   if (url.pathname === '/auth/v1/logout') return send(200, {})
-  if (req.method === 'POST' || req.method === 'PATCH') {
-    writes.push({ method: req.method, table: url.pathname.split('/').pop(), email: emailFrom(req), row: [JSON.parse(raw)].flat()[0] })
+  if (req.method === 'POST' || req.method === 'PATCH' || req.method === 'DELETE') {
+    writes.push({ method: req.method, table: url.pathname.split('/').pop(), email: emailFrom(req), row: raw ? [JSON.parse(raw)].flat()[0] : null })
     return req.method === 'POST' ? send(201, null) : send(200, url.search.includes('missing') ? [] : [{ id: 1 }])
   }
   if (url.pathname === '/rest/v1/contacts') {
@@ -138,7 +138,7 @@ try {
   const forged = await get('/cms-panel/submissions', { 'x-admin-gate': '/cms-panel', 'x-middleware-subrequest': 'src/proxy:src/proxy:src/proxy:src/proxy:src/proxy' })
   check('404 with forged internal headers', forged.status === 404, `status ${forged.status}`)
 
-  for (const path of ['', '/blogs', '/blogs/1', '/blogs/new', '/authors', '/authors/1', '/authors/new', '/submissions']) {
+  for (const path of ['', '/blogs', '/blogs/1', '/blogs/new', '/authors', '/authors/1', '/authors/new', '/reels', '/submissions']) {
     for (const headers of [{}, { RSC: '1' }]) {
       const res = await get(`/${SECRET}${path}`, headers)
       const body = await res.text()
@@ -173,10 +173,14 @@ try {
 
   const post = { title: 'Hello', slug: 'hello', status: 'draft', content: '<p>x</p>', is_featured: true, id: 'injected' }
   const author = { full_name: 'Asha', social_links: { LinkedIn: 'https://linkedin.com/in/asha' } }
+  const reel = { title: 'Teaser', video: '1-a.mp4', is_published: true, id: 'injected' }
   for (const [who, headers] of [['signed-out', {}], ['non-admin', { cookie: forgedSession }]]) {
     for (const path of [`/${SECRET}/blogs/new`, `/${SECRET}/login`, '/cms-panel/blogs/new', '/', '/admin']) {
       await callAction('saveBlog', [null, post], path, headers)
       await callAction('saveAuthor', [null, author], path, headers)
+      await callAction('saveReel', [null, reel], path, headers)
+      await callAction('deleteReel', ['1'], path, headers)
+      await callAction('createReelUpload', ['video/mp4', 1000], path, headers)
     }
     check(`${who} visitors cannot save by calling the actions directly`, writes.length === 0, JSON.stringify(writes))
   }
@@ -191,6 +195,14 @@ try {
   const before = writes.length
   const badLink = await callAction('saveAuthor', [null, { full_name: 'x', social_links: { x: 'javascript:alert(1)' } }], `/${SECRET}/authors/new`, session)
   check('  and unsafe links are refused', badLink.includes('must start with http') && writes.length === before)
+  const reelsPath = `/${SECRET}/reels`
+  await callAction('saveReel', [null, reel], reelsPath, session)
+  check('  the admin can add a reel, with only the expected fields', writes.at(-1).table === 'reels' && writes.at(-1).row.is_published === true && !('id' in writes.at(-1).row))
+  const beforeReels = writes.length
+  for (const video of ['javascript:alert(1)', 'https://evil.example/x.mp4', '../x.mp4', 'https://www.instagram.com/reel/x']) await callAction('saveReel', [null, { ...reel, video }], reelsPath, session)
+  await callAction('createReelUpload', ['text/html', 1000], reelsPath, session)
+  await callAction('createReelUpload', ['video/mp4', 99 * 1024 * 1024], reelsPath, session)
+  check('  and unsafe reel links, file types and sizes are refused', writes.length === beforeReels, JSON.stringify(writes.slice(beforeReels)))
   const signOut = await fetch(`${SITE}/${SECRET}`, {
     method: 'POST', redirect: 'manual', body: '[]', headers: { ...session, 'Next-Action': actionIds.signOut, 'Content-Type': 'text/plain;charset=UTF-8', Origin: SITE },
   })

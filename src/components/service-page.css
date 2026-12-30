@@ -1,0 +1,50 @@
+@reference "../app/globals.css";
+
+.service-row-body {
+  @apply py-5 lg:py-7;
+}
+.service-step {
+  @apply my-4 h-3 origin-left rounded-full bg-black;
+}
+.service-reviews {
+  @apply flex snap-x snap-mandatory gap-4 overflow-x-auto pb-2 lg:gap-5;
+  /* lines up with the page's max-w-7xl column */
+  padding-inline: max(1rem, calc((100vw - 80rem) / 2 + 2rem));
+  scroll-padding-inline: max(1rem, calc((100vw - 80rem) / 2 + 2rem));
+  scrollbar-width: none;
+}
+.service-reviews li {
+  @apply w-[85vw] max-w-[27rem] shrink-0 snap-start;
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .service-row-body h3 {
+    transition: translate 0.5s cubic-bezier(0.34, 1.9, 0.5, 1);
+  }
+  .service-row:hover h3 {
+    translate: 0.6rem 0;
+  }
+  .service-step {
+    transition: scale 0.6s cubic-bezier(0.34, 2, 0.5, 1);
+  }
+  .group:hover > .service-step {
+    scale: 1 2.2;
+  }
+}
+
+/* Cards in a grid on computers, in a swipeable row on phones to keep the page short */
+.service-swipe {
+  @apply grid gap-4 lg:grid-cols-2 lg:gap-5;
+}
+@media (max-width: 1023px) {
+  .service-swipe {
+    @apply -mx-4 flex snap-x snap-mandatory overflow-x-auto px-4 sm:-mx-6 sm:px-6;
+    scroll-padding-inline: 1rem;
+    scrollbar-width: none;
+  }
+  .service-swipe > * {
+    @apply w-[86vw] max-w-[30rem] shrink-0 snap-start;
+  }
+  .service-swipe > div > * {
+    height: 100%;
+  }
+}

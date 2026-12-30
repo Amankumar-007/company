@@ -41,10 +41,10 @@ export default function HeroSection() {
         <div className="flex flex-row flex-wrap sm:flex-row gap-4 sm:gap-10 justify-start sm:justify-center items-center mt-3 sm:mt-4">
           <Link
             href="/contact"
-            className="hero-fade [animation-delay:0.6s] relative overflow-hidden px-6 py-3 sm:px-7 sm:py-3.5 bg-black border border-black text-white rounded-full transition-all duration-300 hover:border-[#4169E1] group"
+            className="hero-fade [animation-delay:0.6s] relative overflow-hidden px-6 py-3 sm:px-7 sm:py-3.5 bg-black border border-black text-white rounded-full transition-colors duration-300 hover:border-[#4169E1] group"
           >
             <div className="absolute inset-0 bg-[#4169E1] transform translate-y-full group-hover:translate-y-0 transition-transform duration-500 ease-out"></div>
-            <span className="relative z-10 font-medium text-sm sm:text-base">
+            <span className="relative z-10 inline-block jelly-inner font-medium text-sm sm:text-base">
               Start Your Project
             </span>
           </Link>
@@ -52,7 +52,7 @@ export default function HeroSection() {
             href="/projects"
             className="hero-fade [animation-delay:0.7s] group relative pb-1 text-white font-medium transition-all duration-300"
           >
-            <span className="group-hover:text-gray-300 transition-colors duration-300 uppercase tracking-widest text-xs sm:text-sm">
+            <span className="group-hover:text-gray-300 transition-colors duration-300 uppercase tracking-widest text-xs sm:text-sm max-sm:font-bold max-sm:[text-shadow:0_1px_3px_rgb(15_60_120/0.9)]">
               View Our Work
             </span>
             {/* Animated white accent underline */}

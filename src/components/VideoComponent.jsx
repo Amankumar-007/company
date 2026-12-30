@@ -8,7 +8,7 @@ const VideoComponent = ({ videoSrc = '/video1.mp4' }) => {
   const [isMobileOrTablet, setIsMobileOrTablet] = useState(false);
   const [shouldLoad, setShouldLoad] = useState(false);
 
-  // Start downloading the video only when it's about to scroll into view
+  // Download the video when it's about to scroll into view, and only play it there
   useEffect(() => {
     const el = containerRef.current;
     if (!el) return;
@@ -16,7 +16,9 @@ const VideoComponent = ({ videoSrc = '/video1.mp4' }) => {
       ([entry]) => {
         if (entry.isIntersecting) {
           setShouldLoad(true);
-          observer.disconnect();
+          videoRef.current?.play().catch(() => {});
+        } else {
+          videoRef.current?.pause(); // don't decode video nobody sees
         }
       },
       { rootMargin: '200px' }

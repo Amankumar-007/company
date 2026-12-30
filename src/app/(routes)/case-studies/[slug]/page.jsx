@@ -1,8 +1,7 @@
-import Link from 'next/link';
 import { getProjectBySlug, getAllProjects } from '@/data/projects';
 import { industries } from '@/data/industries';
 import { notFound } from 'next/navigation';
-import ProjectDetailsClient from '../../project-detail/ProjectDetailsClient';
+import ProjectDetails from '@/components/ProjectDetails';
 
 const BASE_URL = 'https://www.twofloww.in';
 
@@ -47,7 +46,7 @@ export async function generateMetadata({ params }) {
   }
 
   const title = buildCaseStudyTitle(project);
-  const description = project.description || project.subtitle;
+  const description = project.seoDescription || project.description || project.subtitle;
 
   return {
     title: { absolute: title },
@@ -100,6 +99,8 @@ export default async function CaseStudyPage({ params }) {
 
   if (!project) notFound();
 
+  const all = getAllProjects();
+  const next = all[(all.indexOf(project) + 1) % all.length];
   const relatedIndustry = industries.find((i) => i.caseStudySlug === slug);
 
   const caseStudySchema = {
@@ -141,32 +142,13 @@ export default async function CaseStudyPage({ params }) {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify([caseStudySchema, breadcrumbSchema]) }}
       />
-      <ProjectDetailsClient project={project} />
-      <nav aria-label="Related case studies" className="max-w-4xl mx-auto px-4 sm:px-6 pb-16 sm:pb-24 text-center">
-        {relatedIndustry && (
-          <Link
-            href={`/industries/${relatedIndustry.slug}`}
-            className="inline-flex items-center gap-2 text-gray-600 hover:text-gray-900 underline underline-offset-4 mb-10"
-          >
-            See more {relatedIndustry.name} projects we build →
-          </Link>
-        )}
-        <h2 className="text-2xl font-bold mb-6">More case studies</h2>
-        <ul className="flex flex-wrap justify-center gap-3">
-          {getAllProjects()
-            .filter((p) => p.slug !== slug)
-            .map((p) => (
-              <li key={p.slug}>
-                <Link
-                  href={`/case-studies/${p.slug}`}
-                  className="inline-block px-5 py-2.5 rounded-full border border-gray-200 text-sm font-medium text-gray-700 hover:border-black hover:text-black transition-colors"
-                >
-                  {p.title}
-                </Link>
-              </li>
-            ))}
-        </ul>
-      </nav>
+      <ProjectDetails
+        project={project}
+        subtitle={toTitleCase(project.subtitle)}
+        next={next}
+        others={all.filter((p) => p !== project && p !== next)}
+        industry={relatedIndustry}
+      />
     </>
   );
 }

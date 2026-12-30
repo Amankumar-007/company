@@ -9,7 +9,9 @@ export function generateStaticParams() {
   }));
 }
 
-export async function generateMetadata({ params }) {
+type Props = { params: Promise<{ slug: string }> };
+
+export async function generateMetadata({ params }: Props) {
   const { slug } = await params;
   const solution = solutionsData.find((s) => s.slug === slug);
   
@@ -47,7 +49,7 @@ export async function generateMetadata({ params }) {
   };
 }
 
-export default async function SolutionPage({ params }) {
+export default async function SolutionPage({ params }: Props) {
   const { slug } = await params;
   const solution = solutionsData.find((s) => s.slug === slug);
 

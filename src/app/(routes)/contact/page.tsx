@@ -1,6 +1,7 @@
 "use client"
 import { useState, useEffect, useRef } from 'react';
 import { WobbleInput, WobbleTextarea } from '@/components/ui/WobbleLine';
+import BudgetPicker, { formatBudget, type Budget, type Currency } from './BudgetPicker';
 
 // Pattern Component for Contact
 const ContactPattern = () => (
@@ -18,8 +19,8 @@ const ContactPattern = () => (
 export default function ContactForm() {
   const [isLoading, setIsLoading] = useState(true);
   const [selectedServices, setSelectedServices] = useState<string[]>([]);
-  const [selectedBudget, setSelectedBudget] = useState('');
-  const [currency, setCurrency] = useState('INR');
+  const [budget, setBudget] = useState<Budget | null>(null);
+  const [currency, setCurrency] = useState<Currency>('INR');
   const [formData, setFormData] = useState({
     name: '',
     email: '',
@@ -63,64 +64,6 @@ export default function ContactForm() {
     'Branding',
     'Mobile development'
   ];
-
-  // Budget tiers are keyed by their USD-style label (see formatBudget for what is
-  // shown per currency). INR is the main market, so it starts lower, at ₹50k.
-  const baseBudgetRanges = ['10-20k', '30-40k', '40-50k', '50-100k', '> 100k'];
-  const budgetRangesFor = (c: string) => (c === 'INR' ? ['inr-50k-1L', ...baseBudgetRanges] : baseBudgetRanges);
-  const budgetRanges = budgetRangesFor(currency);
-
-  const handleCurrencyChange = (next: string) => {
-    setCurrency(next);
-    // Don't keep a tier that doesn't exist in the new currency (e.g. the INR-only ₹50k one)
-    if (!budgetRangesFor(next).includes(selectedBudget)) setSelectedBudget('');
-  };
-
-  const formatBudget = (budgetRange: string) => {
-    if (currency === 'USD') return budgetRange + ' USD';
-    if (currency === 'INR') {
-        const ranges: Record<string, string> = {
-            'inr-50k-1L': '50k - 1L INR',
-            '10-20k': '1L - 3L INR',
-            '30-40k': '3L - 5L INR',
-            '40-50k': '5L - 10L INR',
-            '50-100k': '10L - 25L INR',
-            '> 100k': '> 25L INR'
-        };
-        return ranges[budgetRange] || budgetRange;
-    }
-    if (currency === 'EUR') {
-        const ranges: Record<string, string> = {
-            '10-20k': '9k - 18k EUR',
-            '30-40k': '27k - 37k EUR',
-            '40-50k': '37k - 46k EUR',
-            '50-100k': '46k - 92k EUR',
-            '> 100k': '> 92k EUR'
-        };
-        return ranges[budgetRange] || budgetRange;
-    }
-    if (currency === 'GBP') {
-        const ranges: Record<string, string> = {
-            '10-20k': '8k - 16k GBP',
-            '30-40k': '24k - 32k GBP',
-            '40-50k': '32k - 40k GBP',
-            '50-100k': '40k - 80k GBP',
-            '> 100k': '> 80k GBP'
-        };
-        return ranges[budgetRange] || budgetRange;
-    }
-    if (currency === 'AUD') {
-        const ranges: Record<string, string> = {
-            '10-20k': '15k - 30k AUD',
-            '30-40k': '45k - 60k AUD',
-            '40-50k': '60k - 75k AUD',
-            '50-100k': '75k - 150k AUD',
-            '> 100k': '> 150k AUD'
-        };
-        return ranges[budgetRange] || budgetRange;
-    }
-    return budgetRange;
-  };
 
   const toggleService = (service: string) => {
     setSelectedServices(prev =>
@@ -196,8 +139,9 @@ export default function ContactForm() {
     setUploadedFiles(prev => prev.filter((_, i) => i !== index));
   };
 
+  /** Uploads the picked files. Returns every uploaded file so far, or null if it failed. */
   const uploadFiles = async () => {
-    if (files.length === 0) return;
+    if (files.length === 0) return uploadedFiles;
     
     setIsUploading(true);
     setUploadError('');
@@ -222,12 +166,14 @@ export default function ContactForm() {
       });
       
       const uploadedResults = await Promise.all(uploadPromises);
-      setUploadedFiles(prev => [...prev, ...uploadedResults]);
+      const allUploaded = [...uploadedFiles, ...uploadedResults];
+      setUploadedFiles(allUploaded);
       setFiles([]);
-      
+      return allUploaded;
     } catch (error) {
       console.error('Upload error:', error);
       setUploadError(error instanceof Error ? error.message : 'Upload failed');
+      return null;
     } finally {
       setIsUploading(false);
     }
@@ -239,12 +185,20 @@ export default function ContactForm() {
     setSubmitStatus('idle');
     
     try {
+      // Include files that were picked but not uploaded yet
+      const attachments = await uploadFiles();
+      if (!attachments) {
+        setSubmitStatus('error');
+        setSubmitMessage('Your files could not be uploaded, so nothing was sent yet. Remove them or try again.');
+        return;
+      }
+
       const formDataToSend = {
         ...formData,
         services: selectedServices,
-        budget: formatBudget(selectedBudget),
+        budget: formatBudget(budget, currency),
         currency: currency,
-        attachments: uploadedFiles,
+        attachments,
         website: trap
       };
 
@@ -264,7 +218,7 @@ export default function ContactForm() {
         // Reset form
         setFormData({ name: '', email: '', projectDescription: '' });
         setSelectedServices([]);
-        setSelectedBudget('');
+        setBudget(null);
         setUploadedFiles([]);
         setFiles([]);
       } else {
@@ -281,12 +235,12 @@ export default function ContactForm() {
   };
 
   return (
-    <div className="min-h-screen bg-white text-black relative">
+    <div className="min-h-screen bg-white text-black relative overflow-x-clip">
       <ContactPattern />
-      <div className="relative z-10 max-w-4xl mx-auto px-6 py-8">
+      <div className="relative z-10 max-w-4xl mx-auto px-6 pt-24 md:pt-8 pb-8">
         {/* Header */}
         <div ref={heroRef} className="text-center mb-20">
-          <h1 className="text-6xl md:text-7xl font-bold mb-8 leading-tight tracking-tight">
+          <h1 className="text-[2.75rem] sm:text-6xl md:text-7xl font-bold mb-8 leading-tight tracking-tight">
             <div className="overflow-hidden pb-2 -mb-2">
               <div className="hero-line">Hey! Tell us all</div>
             </div>
@@ -310,7 +264,7 @@ export default function ContactForm() {
                   key={service}
                   type="button"
                   onClick={() => toggleService(service)}
-                  className={`px-6 py-3 rounded-full border-2 transition-all duration-300 ease-in-out transform hover:scale-105 ${
+                  className={`px-6 py-3 rounded-full border-2 transition-colors duration-300 jelly ${
                     selectedServices.includes(service)
                       ? 'bg-black text-white border-black shadow-lg'
                       : 'bg-white text-black border-gray-300 hover:border-gray-400 hover:shadow-md'
@@ -339,6 +293,7 @@ export default function ContactForm() {
             <WobbleInput
               type="text"
               name="name"
+              aria-label="Your name"
               required
               maxLength={120}
               autoComplete="name"
@@ -353,6 +308,7 @@ export default function ContactForm() {
             <WobbleInput
               type="email"
               name="email"
+              aria-label="Email"
               required
               maxLength={254}
               autoComplete="email"
@@ -366,6 +322,7 @@ export default function ContactForm() {
           <div>
             <WobbleTextarea
               name="projectDescription"
+              aria-label="Tell us about your project"
               required
               maxLength={5000}
               placeholder="Tell us about your project"
@@ -375,39 +332,7 @@ export default function ContactForm() {
             />
           </div>
 
-          {/* Budget Selection */}
-          <div>
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between mb-6">
-              <h2 className="text-xl font-medium">Project budget</h2>
-              <select
-                value={currency}
-                onChange={(e) => handleCurrencyChange(e.target.value)}
-                className="mt-2 sm:mt-0 px-4 py-2 border-2 border-gray-300 rounded-lg focus:border-black focus:outline-none bg-white text-lg font-medium"
-              >
-                <option value="INR">INR (₹)</option>
-                <option value="USD">USD ($)</option>
-                <option value="EUR">EUR (€)</option>
-                <option value="GBP">GBP (£)</option>
-                <option value="AUD">AUD (A$)</option>
-              </select>
-            </div>
-            <div className="flex flex-wrap gap-4 mb-8">
-              {budgetRanges.map((budget) => (
-                <button
-                  key={budget}
-                  type="button"
-                  onClick={() => setSelectedBudget(budget)}
-                  className={`px-6 py-3 rounded-full border-2 transition-all duration-300 ease-in-out transform hover:scale-105 ${
-                    selectedBudget === budget
-                      ? 'bg-black text-white border-black shadow-lg'
-                      : 'bg-white text-black border-gray-300 hover:border-gray-400 hover:shadow-md'
-                  }`}
-                >
-                  {formatBudget(budget)}
-                </button>
-              ))}
-            </div>
-          </div>
+          <BudgetPicker currency={currency} onCurrencyChange={setCurrency} value={budget} onChange={setBudget} />
 
           {/* File Attachment */}
           <div>
@@ -559,7 +484,7 @@ export default function ContactForm() {
             <button
               type="submit"
               disabled={isSubmitting}
-              className={`relative px-12 py-4 bg-black text-white rounded-full text-lg overflow-hidden transition-all duration-300 ease-in-out transform hover:scale-105 hover:shadow-2xl ${
+              className={`relative px-12 py-4 bg-black text-white rounded-full text-lg overflow-hidden transition-all duration-300 ease-in-out jelly hover:shadow-2xl ${
                 isSubmitting ? 'opacity-75 cursor-not-allowed' : ''
               }`}
               onMouseEnter={() => setIsHovered(true)}
@@ -588,23 +513,10 @@ export default function ContactForm() {
           {/* Footer Text */}
           <div className="text-sm text-gray-500 pt-8">
             <p>
-              This site is protected by reCAPTCHA and the Google{' '}
-              <a href="/" className="underline hover:text-black">Privacy Policy</a>{' '}
-              and{' '}
-              <a href="/" className="underline hover:text-black">Terms of Service</a>{' '}
-              apply.
+              We use the details you send here to reply to your enquiry.
             </p>
           </div>
         </form>
-
-        {/* Avatar in corner */}
-        <div className="fixed bottom-8 right-8">
-          <div className="w-16 h-16 bg-gray-200 rounded-full flex items-center justify-center">
-            <div className="w-12 h-12 bg-orange-300 rounded-full flex items-center justify-center">
-              👤
-            </div>
-          </div>
-        </div>
       </div>
     </div>
   );

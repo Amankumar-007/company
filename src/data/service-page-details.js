@@ -377,6 +377,59 @@ export const serviceDetails = {
       ],
     },
   },
+
+  // ───────────────────────────────────────────────────────────────────────────
+  'motion-design-video-editing': {
+    whyIntro:
+      'We design brands, websites and apps as well as video, so your motion work looks like it belongs to the rest of your business.',
+    capabilities: {
+      badge: 'Motion Capabilities',
+      heading: 'From a logo sting to a finished film',
+      subtitle: 'The kinds of motion and video work we take on. The stills come from the sample clips above.',
+      items: [
+        { title: 'Logo and brand animation', tag: 'Brand', icon: 'activity', terminal: 'INTRO // OUTRO // SPLASH', badge: 'MADE FROM YOUR LOGO', image: '/motion/logo.jpg', chips: ['Logo reveals', 'End cards', 'Lower thirds', 'Motion guidelines'], desc: 'A short, recognisable movement for your logo that you can reuse on every video, app launch and presentation.', points: ['Intro and outro versions', 'Light and dark versions', 'Transparent exports', 'Simple motion rules for your team'] },
+        { title: 'Product promos and explainers', tag: 'Product', icon: 'smartphone', terminal: 'SCREENS // STORY // LAUNCH', badge: 'YOUR REAL PRODUCT', image: '/motion/promo.jpg', chips: ['App promos', 'SaaS demos', 'Explainers', 'Launch videos'], desc: 'We turn your actual screens into a short story: the problem, the product and what to do next.', points: ['Script and storyboard', 'Animated product screens', 'Captions and voiceover', 'Landing-page versions'] },
+        { title: 'Reels, Shorts and social ads', tag: 'Social', icon: 'repeat', terminal: '9:16 // 1:1 // 16:9', badge: 'WORKS WITH SOUND OFF', image: '/motion/reel.jpg', chips: ['Instagram Reels', 'YouTube Shorts', 'Paid ads', 'Captions'], desc: 'Vertical edits built around a strong first second, readable captions and cuts that keep people watching.', points: ['Hook and caption writing', 'Several clips from one recording', 'Alternative openings for ads', 'Thumbnails and covers'] },
+        { title: 'Editing, colour and sound', tag: 'Post', icon: 'layers', terminal: 'CUT // GRADE // MIX', badge: 'RAW FOOTAGE TO FINAL CUT', image: '/motion/cine.jpg', chips: ['Editing', 'Colour grading', 'Titles', 'Sound clean-up'], desc: 'We sort your footage, find the story and finish it with matched colour, clean audio and titles.', points: ['Rough cut and fine cut', 'Colour matched between shots', 'Noise clean-up and music', 'Titles and subtitles'] },
+        { title: '3D and looping visuals', tag: '3D', icon: 'boxes', terminal: 'MODEL // LIGHT // LOOP', badge: 'SEAMLESS LOOPS', image: '/motion/form.jpg', chips: ['3D loops', 'Website heroes', 'Event screens', 'Product renders'], desc: 'Abstract or product-based 3D that loops without a visible join, for websites, stages and social posts.', points: ['Seamless loops', 'Brand-coloured lighting', 'Compressed web versions', 'Still renders for print and posts'] },
+      ],
+    },
+    workingModel: {
+      badge: 'HOW WE MAKE VIDEO',
+      heading: 'How we work: agree the look, then animate',
+      subtitle: 'Each step is approved before the next begins, so feedback comes while changes are still quick to make.',
+      pillars: [
+        { icon: 'compass', badge: 'BRIEF', title: 'Platform first', desc: 'Length, shape and captions are chosen for where the video will run.' },
+        { icon: 'fileCode', badge: 'STORYBOARD', title: 'Scenes agreed on paper', desc: 'You know what happens in every scene before production starts.' },
+        { icon: 'layers', badge: 'STYLE', title: 'Style frames before motion', desc: 'Still frames settle colour, type and mood early.' },
+        { icon: 'users', badge: 'FEEDBACK', title: 'Comments on the exact moment', desc: 'You review cuts by time, so every note points to a specific second.' },
+        { icon: 'repeat', badge: 'ROUNDS', title: 'Revision rounds in the quote', desc: 'The number of rounds is agreed up front.' },
+        { icon: 'shield', badge: 'LICENCES', title: 'Music and fonts you can use', desc: 'We use licensed or original assets and tell you what each one covers.' },
+      ],
+      cycle: {
+        label: 'Review Loop',
+        heading: 'One video, four checkpoints',
+        meta: 'Storyboard · Style · First cut · Final',
+        steps: [
+          { when: 'STEP 01', icon: 'fileCode', title: 'Storyboard', desc: 'Script and scenes written and sketched.', output: 'Approved storyboard' },
+          { when: 'STEP 02', icon: 'layers', title: 'Style frames', desc: 'Key scenes designed as finished stills.', output: 'Approved look' },
+          { when: 'STEP 03', icon: 'activity', title: 'First cut', desc: 'The full video with timing, music and draft effects.', output: 'Cut for review' },
+          { when: 'STEP 04', icon: 'rocket', title: 'Final', desc: 'Your notes applied, then colour, sound and exports finished.', output: 'Files for every platform' },
+        ],
+      },
+    },
+    phases: {
+      subtitle: 'How a motion or editing project runs, from the first call to the files you publish.',
+      items: [
+        { phase: 'Brief', timeframe: 'STAGE 1', icon: 'compass', description: 'We agree the goal, the audience and where the video will be shown.', activities: ['Goal and audience', 'Platforms and sizes', 'Reference videos', 'Footage and asset check'], deliverable: 'Written brief and quote' },
+        { phase: 'Script & Storyboard', timeframe: 'STAGE 2', icon: 'fileCode', description: 'The message is written and each scene is sketched in order.', activities: ['Script or edit outline', 'Scene sketches', 'Voiceover plan', 'Review round'], deliverable: 'Approved storyboard' },
+        { phase: 'Design', timeframe: 'STAGE 3', icon: 'layers', description: 'Style frames show how the finished video will look.', activities: ['Style frames', 'Type and colour', 'Illustrations or 3D models', 'Music options'], deliverable: 'Approved style frames' },
+        { phase: 'Animation & Edit', timeframe: 'STAGE 4', icon: 'activity', description: 'Scenes are animated or footage is cut, and you review a full first version.', activities: ['Rough cut', 'Animation', 'Transitions and effects', 'Review round'], deliverable: 'First cut' },
+        { phase: 'Colour & Sound', timeframe: 'STAGE 5', icon: 'gauge', description: 'The approved cut gets its final grade, sound mix and captions.', activities: ['Colour grading', 'Sound mix', 'Captions and titles', 'Quality check'], deliverable: 'Final master' },
+        { phase: 'Delivery', timeframe: 'STAGE 6', icon: 'rocket', description: 'You receive every size and version, ready to upload.', activities: ['Platform exports', 'Website versions', 'Thumbnails', 'File handover'], deliverable: 'Ready-to-publish files' },
+      ],
+    },
+  },
 };
 
 export const getServiceDetails = (slug) => serviceDetails[slug];

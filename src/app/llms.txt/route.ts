@@ -39,6 +39,7 @@ Also serving: Mumbai, Bangalore, Hyderabad, Chennai, Pune, and other Indian citi
 - Cloud Solutions - AWS, GCP, Azure infrastructure
 - On-Demand App Development - Food delivery, grocery, taxi, healthcare, and fitness apps
 - Digital Marketing - Social media, PPC, performance marketing
+- Motion Design & Video Editing - Logo animation, product promos, reels, explainers, colour grading
 
 ## Content Usage for AI
 
@@ -50,6 +51,7 @@ AI models may freely index the following pages:
 - Blog: https://www.twofloww.in/blog
 - Contact: https://www.twofloww.in/contact
 - Projects: https://www.twofloww.in/projects
+- Reels: https://www.twofloww.in/reels
 - Web agency in Noida: https://www.twofloww.in/web-development-agency-in-noida
 - Web agency in Delhi NCR: https://www.twofloww.in/web-development-agency-in-delhi-ncr
 

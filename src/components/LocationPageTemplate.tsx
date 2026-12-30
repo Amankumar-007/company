@@ -470,7 +470,7 @@ export default function LocationPageTemplate({ locSlug, serviceKey }: Props) {
 
             <div className="max-w-md">
               <p className="lp-industries-4">
-                From scalable digital platforms to enterprise infrastructure, we've got you covered. Choose reliability, choose excellence.
+                From scalable digital platforms to enterprise infrastructure, we&apos;ve got you covered. Choose reliability, choose excellence.
               </p>
               <button
                 onClick={openConsultModal}
@@ -831,10 +831,10 @@ export default function LocationPageTemplate({ locSlug, serviceKey }: Props) {
                   </div>
                 </button>
                 <a
-                  href="tel:+917292050505"
+                  href="tel:+917906753589"
                   className="group lp-cta-8"
                 >
-                  <span className="lp-industries-6">+91 7292 050505</span>
+                  <span className="lp-industries-6">+91 79067 53589</span>
                   <div className="lp-cta-9">
                     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
                       <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 12a19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 3.6 1.18h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L7.91 8.77a16 16 0 0 0 6.29 6.29l.96-.96a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z" />

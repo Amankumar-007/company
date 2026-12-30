@@ -62,7 +62,7 @@ export function generateTitle(loc, serviceLabel = 'Web Design & Development') {
 export function generateDescription(loc, serviceLabel = 'web development') {
   const place = placeName(loc);
   const variants = [
-    `Top ${serviceLabel} company in ${place}. ${brand.name} builds fast, secure websites & apps for brands. ${brand.projects_delivered}+ projects delivered. Free consultation.`,
+    `Top ${serviceLabel} company in ${place}. ${brand.name} builds fast, secure websites & apps for brands. ${brand.projects_delivered} projects delivered. Free consultation.`,
     `${brand.name}: trusted ${serviceLabel} agency in ${place}. We build modern digital products for startups & enterprises that scale. Free strategy call.`,
     `Hire ${serviceLabel} experts in ${place}. Custom Next.js, React & mobile development. 98% client retention. Free quote.`,
     `Premium ${serviceLabel} in ${place}. ${brand.name} delivers high-converting digital experiences with proven architecture. Request proposal.`,
@@ -152,7 +152,7 @@ export function generateIntro(loc, serviceLabel = 'web design and development') 
     : '';
 
   const variants = [
-    `We are a premier ${serviceLabel} agency empowering ambitious brands in ${place}${nearby}. From funded startups to established enterprises, we design and engineer scalable web applications, mobile platforms, and digital experiences engineered to perform, convert, and scale — backed by ${brand.projects_delivered}+ successful launches worldwide.`,
+    `We are a premier ${serviceLabel} agency empowering ambitious brands in ${place}${nearby}. From funded startups to established enterprises, we design and engineer scalable web applications, mobile platforms, and digital experiences engineered to perform, convert, and scale — backed by ${brand.projects_delivered} successful launches worldwide.`,
     `${brand.name} collaborates with forward-thinking leaders in ${place}${nearby} to build custom ${serviceLabel} solutions. Our full-stack engineering team combines intuitive UX design with modern frameworks to turn complex business requirements into fast, reliable digital products.`,
     `Serving ${place}${nearby}, ${brand.name} acts as a dedicated technical partner for companies looking to accelerate growth. We blend strategic product thinking with production-grade code to deliver ${serviceLabel} that yields measurable ROI and long-term competitive edge.`,
     `Businesses in ${place}${nearby} rely on ${brand.name} for modern ${serviceLabel}. Whether launching a new web app, refactoring legacy infrastructure, or driving organic search dominance, our multidisciplinary team delivers results on time and on budget.`,

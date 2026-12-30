@@ -65,7 +65,7 @@ export default function LocationsPage() {
   const services = locationsData.services
 
   return (
-    <main className="min-h-screen bg-white py-16 px-6">
+    <main className="min-h-screen bg-white pt-24 md:pt-16 pb-16 px-6">
       <div className="max-w-7xl mx-auto">
         <div className="mb-16">
           <h1 className="text-5xl font-bold mb-6">

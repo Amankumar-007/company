@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { getAllProjects } from '@/data/projects';
+import { listPageSchema } from '@/lib/listSchema';
 import ProjectDeviceThumbnail from '@/components/ProjectDeviceThumbnail';
 import { ArrowUpRight } from 'lucide-react';
 
@@ -7,7 +8,7 @@ const BASE_URL = 'https://www.twofloww.in';
 
 export const metadata = {
   title: { absolute: 'Case Studies – Real Projects Built by Twofloww' },
-  description: 'In-depth case studies of real products Twofloww has shipped: AI platforms, real estate marketplaces, entertainment streaming, and developer tools. Challenge, solution, and results for each.',
+  description: 'Case studies of products Twofloww has shipped: AI tools, real estate, healthcare, entertainment and developer platforms. The challenge, the build, the result.',
   alternates: {
     canonical: `${BASE_URL}/case-studies`,
   },
@@ -51,7 +52,8 @@ export default function CaseStudiesPage() {
   const projects = getAllProjects();
 
   return (
-    <main className="min-h-screen bg-white py-14 sm:py-20 px-4 sm:px-6 lg:px-8">
+    <main className="min-h-screen bg-white pt-24 md:pt-20 pb-14 sm:pb-20 px-4 sm:px-6 lg:px-8">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(listPageSchema('Case Studies', '/case-studies', projects.map((p) => ({ name: p.title, path: `/case-studies/${p.slug}` })))) }} />
       <div className="max-w-7xl mx-auto">
         <div className="mb-12 sm:mb-16 max-w-3xl">
           <span className="text-xs font-semibold tracking-widest uppercase text-[#DE5D26] block mb-2">
