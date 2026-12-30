@@ -1,0 +1,90 @@
+# Every pull request, and every push to `develop` or `master`, is built and
+# security-checked. If that passes, the push is deployed to the Ubuntu server:
+#   develop → development version (port 3101)
+#   master  → live version        (port 3100)
+# How to set up the server and the secrets below: docs/vps-deploy.md
+name: Deploy
+
+on:
+  push:
+    branches: [develop, master]
+  pull_request:
+  # The "Run workflow" button, to deploy a branch again without a new commit
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: Build and security checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+
+      # These two already report older problems, so they inform but don't block.
+      - name: Lint
+        run: npm run lint
+        continue-on-error: true
+      - name: Type check
+        run: npx tsc --noEmit
+        continue-on-error: true
+
+      - name: Build
+        run: npm run build
+        env:
+          # A fake Supabase from the check script, so no real secrets are needed here
+          NEXT_PUBLIC_SUPABASE_URL: http://127.0.0.1:54399
+          NEXT_PUBLIC_SUPABASE_ANON_KEY: test
+      - name: Check that the admin panel is locked
+        run: npm run test:security
+
+  deploy:
+    name: Deploy to the server
+    needs: check
+    if: github.event_name != 'pull_request' && (github.ref_name == 'master' || github.ref_name == 'develop')
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    # One deploy at a time per version; a running one is never cut off halfway.
+    concurrency:
+      group: deploy-${{ github.ref_name }}
+      cancel-in-progress: false
+    environment: ${{ github.ref_name == 'master' && 'live' || 'development' }}
+    env:
+      TARGET: ${{ github.ref_name == 'master' && 'live' || 'development' }}
+      VPS_HOST: ${{ secrets.VPS_HOST }}
+      VPS_USER: ${{ secrets.VPS_USER }}
+      VPS_SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
+      VPS_HOST_KEY: ${{ secrets.VPS_HOST_KEY }}
+      VPS_SSH_PORT: ${{ vars.VPS_SSH_PORT || '22' }}
+    steps:
+      - name: Check that the secrets are set
+        id: secrets
+        run: |
+          missing=()
+          for name in VPS_HOST VPS_USER VPS_SSH_KEY VPS_HOST_KEY; do
+            [ -n "${!name}" ] || missing+=("$name")
+          done
+          if [ ${#missing[@]} -eq 4 ]; then
+            echo "::warning::Not deployed: the server isn't set up yet. See docs/vps-deploy.md."
+          elif [ ${#missing[@]} -gt 0 ]; then
+            echo "::error::Not deployed: add the repository secret(s) ${missing[*]}."
+            exit 1
+          else
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/checkout@v4
+        if: steps.secrets.outputs.ready
+        with:
+          persist-credentials: false
+      - name: Deploy
+        if: steps.secrets.outputs.ready
+        run: bash scripts/deploy-to-server.sh
